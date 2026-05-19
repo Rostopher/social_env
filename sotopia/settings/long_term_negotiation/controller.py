@@ -783,7 +783,7 @@ class NegotiationWorldController:
                 for key in acc_keys:
                     self._responses.setdefault(key, {})[agent] = False
     
-    def _accepted_incoming_participant_sets(self, agent: str) -> set[frozenset[str]]:Add a comment on  line R783Add diff commentMarkdown input:  edit mode selected.WritePreviewAdd a suggestionHeadingBoldItalicQuoteCodeLinkUnordered listNumbered listTask listMentionReferenceSaved repliesAdd FilesPaste, drop, or click to add filesCancelCommentStart a review
+    def _accepted_incoming_participant_sets(self, agent: str) -> set[frozenset[str]]:
         accepted: set[frozenset[str]] = set()
         for inv in self._invites.values():
             if agent == inv.requester or agent not in inv.proposed_participants:

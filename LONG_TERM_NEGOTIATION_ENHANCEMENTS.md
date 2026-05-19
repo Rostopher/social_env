@@ -25,6 +25,22 @@ python scripts/generate_long_term_negotiation_llm.py --n 6 --tag ltr_v3 \
 - `_extract_profile_excerpt()` — 从生成的 EnvironmentProfile 提取 scenario/goals 摘要
 - `_batch_corpus_block()` — 将批内已生成条目格式化为反重复约束块
 - `_generate_with_incremental_diversity()` — 分组串行生成核心逻辑
+- `build_scene_diversity_digests()` — 各 `scene_type` 的历史摘要互不依赖，按 scene 并发摘要；同 scene 的增量生成链仍串行
+
+---
+
+## 1b. AgentProfile / RelationshipProfile 并发后处理
+
+**文件**: `scripts/generate_long_term_negotiation_llm.py`
+
+**问题**: EnvironmentProfile 生成完成后，脚本原先在主循环中逐条等待该环境的 AgentProfile、RelationshipProfile、V2 快照和 combo 绑定。即使环境 profile 已经批量完成，后续每个环境仍会串行阻塞多次 LLM 调用。
+
+**方案**: 新增 `_finalize_generated_environment()`，把单个环境的保存、角色画像生成、关系画像生成、V2 落库和 manifest/export 信息收集封装为一个异步后处理任务；主流程对这些任务使用 `asyncio.gather` 并发执行，并用 `--concurrency` 控制同时后处理的环境数。
+
+**多样性边界**:
+- `--incremental-diversity` 的同 `scene_type` 组内串行生成不变；每条 EnvironmentProfile 仍在生成后进入批内摘要，下一条同类 profile 会看到之前内容。
+- AgentProfile 内部仍按 role 注入稳定的 persona archetype brief，RelationshipProfile 仍基于已生成的两名角色画像生成，因此并发化不移除原有去同质化约束。
+- manifest 与 AgentProfile export 仍按原始 raw profile 顺序收集，避免并发完成顺序污染下游顺序。
 
 ---
 

@@ -303,24 +303,32 @@ async def build_scene_diversity_digests(
     if not grouped:
         print(f"[diversity] no prior exemplars loaded from {manifest_path}")
         return {s: None for s in scenario_mix}
-    out: dict[str, PriorCorpusSceneDigest | None] = {}
     # 仅对本次 synthesis 会用到的 scene_type 建摘要（也可包含 grouped 里多出的类型）
     scenes_to_cover = list(dict.fromkeys(list(scenario_mix) + sorted(grouped.keys())))
-    for scene in scenes_to_cover:
+    out: dict[str, PriorCorpusSceneDigest | None] = {}
+
+    async def _summarize_scene(scene: str) -> tuple[str, PriorCorpusSceneDigest | None]:
         rows = grouped.get(scene, [])
         if not rows:
-            out[scene] = None
-            continue
+            return scene, None
         corpus = _format_corpus_for_digest(rows)
         print(
             f"[diversity] summarizing scene_type={scene!r} with {len(rows)} prior profile(s); "
             f"model={model_name}"
         )
-        out[scene] = await agenerate_scene_diversity_digest(
-            scene_type=scene,
-            corpus_text=corpus,
-            model_name=model_name,
+        return (
+            scene,
+            await agenerate_scene_diversity_digest(
+                scene_type=scene,
+                corpus_text=corpus,
+                model_name=model_name,
+            ),
         )
+
+    for scene, digest in await asyncio.gather(
+        *(_summarize_scene(scene) for scene in scenes_to_cover)
+    ):
+        out[scene] = digest
     return out
 
 
@@ -820,6 +828,205 @@ async def _generate_with_incremental_diversity(
     return [r if r is not None else RuntimeError("unexpected missing result") for r in results]
 
 
+async def _finalize_generated_environment(
+    *,
+    postprocess_sem: asyncio.Semaphore,
+    ltr: Any,
+    args: argparse.Namespace,
+    env_llm: EnvironmentProfile,
+    idx: int,
+    mode: str,
+    scene_type: str,
+    preset_label: str,
+    params_eff: NegotiationTimelineParams,
+    agent_profile_model: str,
+    llm_roles_for_agents: tuple[str, ...] | None,
+    llm_role_set: frozenset[str],
+) -> dict[str, Any]:
+    """保存单条环境，并发生成/绑定该环境专属 AgentProfile 与关系画像。"""
+    async with postprocess_sem:
+        lineup, n_agents = _lineup_n_for_mode(mode)
+        scene_tag = scene_type.replace("_", "")
+        codename = f"ltr_llm_{args.tag}_{preset_label}_{mode}_{scene_tag}_i{idx}"
+        outcome_rule_entropy: str | None = None
+        if not args.deterministic_outcome_rule:
+            outcome_rule_entropy = secrets.token_hex(16)
+        gm = build_negotiation_game_metadata_bundle(
+            codename,
+            False,
+            params_eff,
+            num_participants=n_agents,
+            lineup=lineup,
+            scenario_text=str(getattr(env_llm, "scenario", "") or ""),
+            outcome_rule_entropy=outcome_rule_entropy,
+            scene_type_hint=scene_type,
+        )
+        active_roles = _roles_for_mode(mode)
+        gm["social_graph"] = {
+            "nodes": [
+                {
+                    "role": r,
+                    "summary": ltr.ROLE_SUMMARY_EN.get(r, r),
+                    "background_story": ltr._persona_for_role(r).get("background_story", ""),
+                    "personality": ltr._persona_for_role(r).get("personality", ""),
+                    "dialogue_voice": ltr._persona_for_role(r).get("dialogue_voice", ""),
+                    "core_skills": list(ltr._persona_for_role(r).get("core_skills", [])),
+                }
+                for r in active_roles
+            ],
+            "edges": ltr._social_graph_edges(active_roles),
+        }
+        gm["agent_survival_constraints"] = {
+            r: {
+                "daily_fixed_cost": float(ltr._persona_for_role(r).get("daily_fixed_cost", 0.0) or 0.0),
+                "short_term_debt_due": float(ltr._persona_for_role(r).get("short_term_debt_due", 0.0) or 0.0),
+                "achievement_motivation": str(ltr._persona_for_role(r).get("achievement_motivation", "") or ""),
+            }
+            for r in active_roles
+        }
+
+        merged_gm = {**(dict(env_llm.game_metadata) if isinstance(env_llm.game_metadata, dict) else {}), **gm}
+        env_llm.game_metadata = merged_gm
+        env_llm.codename = codename
+        env_llm.source = f"llm_long_term_negotiation:{args.model}"
+        env_llm.tag = args.tag
+
+        if lineup == NEGOTIATION_LINEUP_FIRMS_ONLY:
+            if n_agents == 4:
+                firms4_goal_padding(env_llm)
+            elif n_agents == 3:
+                firms3_goal_padding(env_llm)
+
+        env_llm.save()
+        print(
+            f"  [save] EnvProfile pk={env_llm.pk[:8]}... codename={codename} "
+            f"mode={mode} scene={scene_type} lineup={lineup} num_participants={n_agents}"
+        )
+
+        agent_bind_tag = f"{args.tag}__{codename}"
+        if args.legacy_agent_profiles:
+            agents = ltr.save_negotiation_agents(tag=agent_bind_tag, roles=active_roles)
+        else:
+            assert llm_roles_for_agents is not None
+            llm_roles_active = tuple(r for r in llm_roles_for_agents if r in set(active_roles))
+            agents = await agenerate_negotiation_agent_profiles(
+                roles=active_roles,
+                model_name=agent_profile_model,
+                tag=agent_bind_tag,
+                concurrency=max(1, args.concurrency),
+                save_to_storage=True,
+                llm_roles=llm_roles_active,
+            )
+
+        llm_relations = await agenerate_negotiation_relationship_profiles(
+            agents,
+            roles=active_roles,
+            model_name=agent_profile_model,
+            tag=agent_bind_tag,
+            scene_type=scene_type,
+            concurrency=max(1, args.concurrency),
+        )
+        if llm_relations:
+            from sotopia.settings.long_term_negotiation.llm_agent_profile_gen import (
+                _relation_draft_to_background_story,
+            )
+
+            n_rel = 0
+            for (role_a, role_b), draft in llm_relations.items():
+                ap_a = agents.get(role_a)
+                ap_b = agents.get(role_b)
+                if ap_a is None or ap_b is None:
+                    continue
+                pa_name = f"{getattr(ap_a, 'first_name', '')} {getattr(ap_a, 'last_name', '')}".strip()
+                pb_name = f"{getattr(ap_b, 'first_name', '')} {getattr(ap_b, 'last_name', '')}".strip()
+                story = _relation_draft_to_background_story(
+                    draft,
+                    name_a=pa_name or role_a,
+                    name_b=pb_name or role_b,
+                    role_a=role_a,
+                    role_b=role_b,
+                    tag=agent_bind_tag,
+                )
+                r = ltr.RelationshipProfile(
+                    agent_1_id=ap_a.pk,
+                    agent_2_id=ap_b.pk,
+                    relationship=ltr.RelationshipType.stranger,
+                    background_story=story,
+                    tag=agent_bind_tag,
+                )
+                r.save()
+                n_rel += 1
+            print(f"  [relationship] LLM-generated {n_rel} pairwise profiles")
+        else:
+            ltr.pairwise_strangers(agents, tag=agent_bind_tag, roles=active_roles)
+            print("  [relationship] fallback to hardcoded pairwise_strangers")
+
+        agent_econ_overrides: dict[str, dict[str, Any]] = {}
+        for role in active_roles:
+            ap = agents.get(role)
+            if ap is not None:
+                econ = parse_llm_econ_overrides(getattr(ap, "secret", "") or "")
+                if econ:
+                    agent_econ_overrides[role] = econ
+        if agent_econ_overrides:
+            print(
+                f"  [econ] LLM-generated econ overrides for roles: {sorted(agent_econ_overrides)}"
+            )
+        v2_agents = ltr.save_negotiation_agent_profiles_v2(
+            agents,
+            tag=agent_bind_tag,
+            roles=active_roles,
+            agent_econ_overrides=agent_econ_overrides if agent_econ_overrides else None,
+        )
+
+        roles = _roles_for_mode(mode)
+        combo = ltr.save_combo(env_llm, roles, agents)
+        profile_rows = [
+            agent_profile_to_jsonable(
+                agents[r],
+                role=r,
+                profile_source=(
+                    "handwritten"
+                    if args.legacy_agent_profiles
+                    else ("llm" if r in llm_role_set else "static")
+                ),
+            )
+            for r in active_roles
+        ]
+        print(
+            f"  [save] AgentProfile+V2 bound to env codename={codename} "
+            f"(roles in combo: {', '.join(roles)})"
+        )
+
+        ltr.persist_scenario_v2(
+            env_llm,
+            quartet=False,
+            params=params_eff,
+            tag=args.tag,
+            event_anchor_pk=None,
+            v2_by_role=v2_agents,
+            num_participants=n_agents,
+            lineup=lineup,
+        )
+
+        return {
+            "codename": codename,
+            "env": env_llm,
+            "mode": mode,
+            "scene_type": scene_type,
+            "lineup": lineup,
+            "combo": combo,
+            "agent_pks": {r: agents[r].pk for r in active_roles},
+            "agent_v2_pks": {r: v2_agents[r].pk for r in active_roles},
+            "agent_export_row": {
+                "codename": codename,
+                "environment_pk": env_llm.pk,
+                "agent_bind_tag": agent_bind_tag,
+                "agent_profiles": profile_rows,
+            },
+        }
+
+
 async def main_async(args: argparse.Namespace, ltr: Any) -> int:
     explicit_plan = parse_mode_counts(getattr(args, "mode_counts", "") or "")
     scene_mix_raw = tuple(
@@ -1063,12 +1270,13 @@ async def main_async(args: argparse.Namespace, ltr: Any) -> int:
     env_agent_v2_pks_by_codename: dict[str, dict[str, str]] = {}
     per_environment_agent_export_rows: list[dict[str, Any]] = []
     llm_role_set = frozenset(llm_roles_for_agents or ())
+    finalize_tasks = []
+    postprocess_sem = asyncio.Semaphore(max(1, args.concurrency))
     for idx, row in enumerate(raw_profiles):
         inspiration = inspirations[idx]
         if isinstance(row, BaseException):
             print(f"[skip] #{idx} LLM failure: {row}; prompt excerpt={inspiration[:96]!r}")
             continue
-        env_llm = row
 
         mode = _mode_for_idx(idx)
         scene_type = (
@@ -1076,188 +1284,38 @@ async def main_async(args: argparse.Namespace, ltr: Any) -> int:
             if idx < len(scene_types_by_idx)
             else scenario_mix[idx % len(scenario_mix)]
         )
-        lineup, n_agents = _lineup_n_for_mode(mode)
 
         label, params_eff = presets[variant_i % len(presets)]
         variant_i += 1
 
-        scene_tag = scene_type.replace("_", "")
-        codename = f"ltr_llm_{args.tag}_{label}_{mode}_{scene_tag}_i{idx}"
-        outcome_rule_entropy: str | None = None
-        if not args.deterministic_outcome_rule:
-            outcome_rule_entropy = secrets.token_hex(16)
-        gm = build_negotiation_game_metadata_bundle(
-            codename,
-            False,
-            params_eff,
-            num_participants=n_agents,
-            lineup=lineup,
-            scenario_text=str(getattr(env_llm, "scenario", "") or ""),
-            outcome_rule_entropy=outcome_rule_entropy,
-            scene_type_hint=scene_type,
-        )
-        active_roles = _roles_for_mode(mode)
-        gm["social_graph"] = {
-            "nodes": [
-                {
-                    "role": r,
-                    "summary": ltr.ROLE_SUMMARY_EN.get(r, r),
-                    "background_story": ltr._persona_for_role(r).get("background_story", ""),
-                    "personality": ltr._persona_for_role(r).get("personality", ""),
-                    "dialogue_voice": ltr._persona_for_role(r).get("dialogue_voice", ""),
-                    "core_skills": list(ltr._persona_for_role(r).get("core_skills", [])),
-                }
-                for r in active_roles
-            ],
-            "edges": ltr._social_graph_edges(active_roles),
-        }
-        gm["agent_survival_constraints"] = {
-            r: {
-                "daily_fixed_cost": float(ltr._persona_for_role(r).get("daily_fixed_cost", 0.0) or 0.0),
-                "short_term_debt_due": float(ltr._persona_for_role(r).get("short_term_debt_due", 0.0) or 0.0),
-                "achievement_motivation": str(ltr._persona_for_role(r).get("achievement_motivation", "") or ""),
-            }
-            for r in active_roles
-        }
-
-        merged_gm = {**(dict(env_llm.game_metadata) if isinstance(env_llm.game_metadata, dict) else {}), **gm}
-        env_llm.game_metadata = merged_gm
-        env_llm.codename = codename
-        env_llm.source = f"llm_long_term_negotiation:{args.model}"
-        env_llm.tag = args.tag
-
-        if lineup == NEGOTIATION_LINEUP_FIRMS_ONLY:
-            if n_agents == 4:
-                firms4_goal_padding(env_llm)
-            elif n_agents == 3:
-                firms3_goal_padding(env_llm)
-
-        env_llm.save()
-        env_modes_by_codename[codename] = mode
-        env_scene_type_by_codename[codename] = scene_type
-        env_lineup_by_codename[codename] = lineup
-        print(
-            f"  [save] EnvProfile pk={env_llm.pk[:8]}... codename={codename} "
-            f"mode={mode} scene={scene_type} lineup={lineup} num_participants={n_agents}"
-        )
-
-        agent_bind_tag = f"{args.tag}__{codename}"
-        if args.legacy_agent_profiles:
-            agents = ltr.save_negotiation_agents(tag=agent_bind_tag, roles=active_roles)
-        else:
-            assert llm_roles_for_agents is not None
-            llm_roles_active = tuple(r for r in llm_roles_for_agents if r in set(active_roles))
-            agents = await agenerate_negotiation_agent_profiles(
-                roles=active_roles,
-                model_name=agent_profile_model,
-                tag=agent_bind_tag,
-                concurrency=max(1, args.concurrency),
-                save_to_storage=True,
-                llm_roles=llm_roles_active,
+        finalize_tasks.append(
+            _finalize_generated_environment(
+                postprocess_sem=postprocess_sem,
+                ltr=ltr,
+                args=args,
+                env_llm=row,
+                idx=idx,
+                mode=mode,
+                scene_type=scene_type,
+                preset_label=label,
+                params_eff=params_eff,
+                agent_profile_model=agent_profile_model,
+                llm_roles_for_agents=llm_roles_for_agents,
+                llm_role_set=llm_role_set,
             )
-        # 优先 LLM 生成 pairwise 关系；失败回退到硬编码 pairwise_strangers
-        llm_relations = await agenerate_negotiation_relationship_profiles(
-            agents,
-            roles=active_roles,
-            model_name=agent_profile_model,
-            tag=agent_bind_tag,
-            scene_type=scene_type,
-            concurrency=max(1, args.concurrency),
-        )
-        if llm_relations:
-            # 用 LLM 输出直接创建 RelationshipProfile
-            from sotopia.settings.long_term_negotiation.llm_agent_profile_gen import (
-                _relation_draft_to_background_story,
-            )
-            n_rel = 0
-            for (role_a, role_b), draft in llm_relations.items():
-                ap_a = agents.get(role_a)
-                ap_b = agents.get(role_b)
-                if ap_a is None or ap_b is None:
-                    continue
-                pa_name = f"{getattr(ap_a, 'first_name', '')} {getattr(ap_a, 'last_name', '')}".strip()
-                pb_name = f"{getattr(ap_b, 'first_name', '')} {getattr(ap_b, 'last_name', '')}".strip()
-                story = _relation_draft_to_background_story(
-                    draft,
-                    name_a=pa_name or role_a,
-                    name_b=pb_name or role_b,
-                    role_a=role_a,
-                    role_b=role_b,
-                    tag=agent_bind_tag,
-                )
-                r = ltr.RelationshipProfile(
-                    agent_1_id=ap_a.pk,
-                    agent_2_id=ap_b.pk,
-                    relationship=ltr.RelationshipType.stranger,
-                    background_story=story,
-                    tag=agent_bind_tag,
-                )
-                r.save()
-                n_rel += 1
-            print(f"  [relationship] LLM-generated {n_rel} pairwise profiles")
-        else:
-            ltr.pairwise_strangers(agents, tag=agent_bind_tag, roles=active_roles)
-            print(f"  [relationship] fallback to hardcoded pairwise_strangers")
-
-        # 解析 LLM 生成的经济参数（risk_preference / initial_reputation / resource_modifiers）
-        agent_econ_overrides: dict[str, dict[str, Any]] = {}
-        for role in active_roles:
-            ap = agents.get(role)
-            if ap is not None:
-                econ = parse_llm_econ_overrides(getattr(ap, "secret", "") or "")
-                if econ:
-                    agent_econ_overrides[role] = econ
-        if agent_econ_overrides:
-            print(
-                f"  [econ] LLM-generated econ overrides for roles: {sorted(agent_econ_overrides)}"
-            )
-        v2_agents = ltr.save_negotiation_agent_profiles_v2(
-            agents, tag=agent_bind_tag, roles=active_roles,
-            agent_econ_overrides=agent_econ_overrides if agent_econ_overrides else None,
         )
 
-        roles = _roles_for_mode(mode)
-        combo = ltr.save_combo(env_llm, roles, agents)
-        combos_by_codename[codename] = combo
-        legacy_env_objs.append(env_llm)
-        env_agent_pks_by_codename[codename] = {r: agents[r].pk for r in active_roles}
-        env_agent_v2_pks_by_codename[codename] = {r: v2_agents[r].pk for r in active_roles}
-
-        profile_rows = [
-            agent_profile_to_jsonable(
-                agents[r],
-                role=r,
-                profile_source=(
-                    "handwritten"
-                    if args.legacy_agent_profiles
-                    else ("llm" if r in llm_role_set else "static")
-                ),
-            )
-            for r in active_roles
-        ]
-        per_environment_agent_export_rows.append(
-            {
-                "codename": codename,
-                "environment_pk": env_llm.pk,
-                "agent_bind_tag": agent_bind_tag,
-                "agent_profiles": profile_rows,
-            }
-        )
-        print(
-            f"  [save] AgentProfile+V2 bound to env codename={codename} "
-            f"(roles in combo: {', '.join(roles)})"
-        )
-
-        ltr.persist_scenario_v2(
-            env_llm,
-            quartet=False,
-            params=params_eff,
-            tag=args.tag,
-            event_anchor_pk=None,
-            v2_by_role=v2_agents,
-            num_participants=n_agents,
-            lineup=lineup,
-        )
+    finalized = await asyncio.gather(*finalize_tasks) if finalize_tasks else []
+    for result in finalized:
+        codename = result["codename"]
+        env_modes_by_codename[codename] = result["mode"]
+        env_scene_type_by_codename[codename] = result["scene_type"]
+        env_lineup_by_codename[codename] = result["lineup"]
+        combos_by_codename[codename] = result["combo"]
+        legacy_env_objs.append(result["env"])
+        env_agent_pks_by_codename[codename] = result["agent_pks"]
+        env_agent_v2_pks_by_codename[codename] = result["agent_v2_pks"]
+        per_environment_agent_export_rows.append(result["agent_export_row"])
 
     ltr.save_environment_list_for_combos(legacy_env_objs, combos_by_codename)
 
