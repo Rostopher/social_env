@@ -19,6 +19,7 @@ from __future__ import annotations
 import json
 from datetime import datetime
 from pathlib import Path
+from types import SimpleNamespace
 from typing import Any
 
 from sotopia.messages import SimpleMessage
@@ -62,8 +63,10 @@ class ExecutionRecordEnv:
         self.system_state = _FrozenSystemState(data)
         self.last_episode_macro_steps = int(data.get("macro_steps_used", 0) or 0)
         self.agent_display_names = dict(data.get("agent_display_names") or {})
-        # 双维度评测需要 agent profiles（从 DB 加载的场景绑定）
-        self.agents: dict[str, Any] = {}
+        self.agent_profile_snapshots = dict(data.get("agent_profile_snapshots") or {})
+        self.agents: dict[str, Any] = _agents_from_profile_snapshots(
+            self.agent_profile_snapshots
+        )
         self.inbox: list[tuple[str, Any]] = []
 
     def recv_message(self, source: str, message: Any) -> None:
@@ -91,6 +94,30 @@ class _ContractProxy:
 
     def get(self, key: str, default: Any = None) -> Any:
         return self._d.get(key, default)
+
+
+def _agents_from_profile_snapshots(raw: dict[str, Any]) -> dict[str, Any]:
+    agents: dict[str, Any] = {}
+    for role, snap in raw.items():
+        if not isinstance(snap, dict):
+            continue
+        profile = SimpleNamespace(
+            first_name=snap.get("first_name", ""),
+            last_name=snap.get("last_name", ""),
+            age=snap.get("age", ""),
+            occupation=snap.get("occupation", ""),
+            public_info=snap.get("public_info") or snap.get("background", ""),
+            personality_and_values=snap.get("personality_and_values", ""),
+            decision_making_style=snap.get("decision_making_style")
+            or snap.get("decision_style", ""),
+            big_five=snap.get("big_five", ""),
+        )
+        agents[str(role)] = SimpleNamespace(
+            profile=profile,
+            goal=snap.get("goal", ""),
+            background=snap.get("background") or snap.get("public_info", ""),
+        )
+    return agents
 
 
 # ── 单条离线评测 ──
@@ -130,6 +157,7 @@ async def offline_evaluate_single(
 
     # 双维度 LLM 评测
     two_dim_eval = None
+    two_dim_eval_error: str | None = None
     if evaluator_model:
         try:
             from .negotiation_dimension_eval import (
@@ -140,11 +168,12 @@ async def offline_evaluate_single(
                 model_dict={"env": evaluator_model},
                 env=env,
             )
-        except Exception:
+        except Exception as exc:
             import logging
 
+            two_dim_eval_error = repr(exc)
             logging.getLogger(__name__).warning(
-                "two_dim eval failed for %s", scenario_codename or "?"
+                "two_dim eval failed for %s", scenario_codename or "?", exc_info=True
             )
 
     result_dict: dict[str, Any] = {
@@ -158,6 +187,10 @@ async def offline_evaluate_single(
             "agent_evaluations": getattr(two_dim_eval, "agent_evaluations", {}),
             "aggregate_stats": getattr(two_dim_eval, "aggregate_stats", {}),
         }
+        result_dict["two_dim_eval_status"] = "ok"
+    elif evaluator_model:
+        result_dict["two_dim_eval_status"] = "failed"
+        result_dict["two_dim_eval_error"] = two_dim_eval_error or "unknown error"
     if environment_profile_pk:
         result_dict["environment_profile_pk"] = environment_profile_pk
     if scenario_codename:

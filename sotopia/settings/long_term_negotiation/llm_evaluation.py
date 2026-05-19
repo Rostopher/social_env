@@ -106,10 +106,8 @@ def default_negotiation_roster(
 ) -> tuple[str, ...]:
     """按 ``lineup`` 取前 N 名 canonical 角色（与设计 §4.3 发言顺序一致）。
 
-    ``lineup="with_institutional"`` 沿用 ``SESSION_SPEAKER_ROLE_ORDER``：
-    ``firm_a, firm_b, investor, regulator``。
-
-    ``lineup="firms_only"`` 取 ``firm_a, firm_b, firm_c, firm_d``（3+ 家公司互谈）。
+    当前仅支持 ``lineup="firms_only"``，取
+    ``firm_a, firm_b, firm_c, firm_d``（3+ 家公司互谈）。
     """
     if lineup not in SUPPORTED_NEGOTIATION_LINEUPS:
         raise ValueError(

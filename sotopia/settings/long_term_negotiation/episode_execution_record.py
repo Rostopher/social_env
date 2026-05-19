@@ -169,6 +169,50 @@ def _visible_history_full(ctrl: Any) -> dict[str, list[str]]:
     return {str(k): list(v) for k, v in sorted(vh.items(), key=lambda kv: kv[0])}
 
 
+def _safe_text_attr(obj: Any, name: str) -> str:
+    try:
+        value = getattr(obj, name)
+    except Exception:
+        return ""
+    return str(value or "").strip()
+
+
+def _agent_profile_snapshots(env: LongTermNegotiationEnv) -> dict[str, dict[str, Any]]:
+    """Snapshot judge-relevant profile fields so offline evaluation is comparable."""
+    out: dict[str, dict[str, Any]] = {}
+    agents = getattr(env, "agents", {}) or {}
+    display_names = getattr(env, "agent_display_names", {}) or {}
+    for role, agent in agents.items():
+        row: dict[str, Any] = {"role": str(role)}
+        if role in display_names:
+            row["display_name"] = str(display_names[role])
+        profile = getattr(agent, "profile", None)
+        if profile is not None:
+            for field in (
+                "first_name",
+                "last_name",
+                "age",
+                "occupation",
+                "public_info",
+                "personality_and_values",
+                "decision_making_style",
+                "big_five",
+                "model_id",
+                "tag",
+            ):
+                value = _safe_text_attr(profile, field)
+                if value:
+                    row[field] = value
+        goal = _safe_text_attr(agent, "goal")
+        if goal:
+            row["goal"] = goal
+        background = _safe_text_attr(agent, "background")
+        if background:
+            row["background"] = background
+        out[str(role)] = row
+    return out
+
+
 def build_episode_execution_record(
     env: LongTermNegotiationEnv,
     *,
@@ -207,6 +251,7 @@ def build_episode_execution_record(
         "macro_steps_used": int(getattr(env, "last_episode_macro_steps", 0) or 0),
         "agent_names": list(getattr(ctrl, "agent_names", []) or []),
         "agent_display_names": dict(getattr(env, "agent_display_names", {}) or {}),
+        "agent_profile_snapshots": _agent_profile_snapshots(env),
         "system_state_agent_resources_end": system_resources_end,
         "messenger_inbox": _serialize_messenger_inbox(env),
         "visible_history_by_agent": _visible_history_full(ctrl),

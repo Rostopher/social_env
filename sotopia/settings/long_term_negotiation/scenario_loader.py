@@ -6,7 +6,7 @@
         "pipeline": "long_term_negotiation",
         "quartet": bool,
         "num_participants": int | 缺失,  # 2–4；缺失时按 quartet 推断（False→2，True→4）
-        "lineup": "with_institutional" | "firms_only",  # 缺失则 with_institutional
+        "lineup": "firms_only",  # 缺失则 firms_only
         "strict_design_v1": bool,
         "timeline": NegotiationTimelineParams 的 dict（``dataclasses.asdict`` 形态）
         "codename": str,
@@ -18,12 +18,9 @@
         ...
     }
 
-``lineup`` 决定按哪一种顺序取 N 名 canonical 角色：
-
-- ``with_institutional``：``SESSION_SPEAKER_ROLE_ORDER`` 前缀
-  （N=2 → firm_a/firm_b；N=3 → +investor；N=4 → +regulator）。
-- ``firms_only``：``SESSION_FIRMS_ONLY_ROLE_ORDER`` 前缀
-  （N=2 → firm_a/firm_b；N=3 → +firm_c；N=4 → +firm_d）—— 用于 **3+ 家公司**互谈。
+``lineup`` 当前只支持 ``firms_only``，即按 ``SESSION_FIRMS_ONLY_ROLE_ORDER``
+取前 N 名 canonical 角色（N=2 → firm_a/firm_b；N=3 → +firm_c；
+N=4 → +firm_d）。
 """
 
 from __future__ import annotations
@@ -908,11 +905,9 @@ def build_negotiation_game_metadata_bundle(
 ) -> dict[str, Any]:
     """构造与手写生成脚本一致的 ``game_metadata`` 谈判块（可合并进 LLM 生成的 profile）。
 
-    ``lineup`` 默认 ``with_institutional``（与历史 bilat / tri / quartet 完全等价，
-    ``num_participants∈{2,3,4}`` 取 ``firm_a/firm_b/(investor)/(regulator)`` 前缀）。
-
-    ``lineup="firms_only"`` 时取 ``firm_a/firm_b/(firm_c)/(firm_d)`` 前缀，3+ 家公司不再
-    包含 investor / regulator；strict_design_v1 在 firms_only 模式始终为 ``False``。
+    当前仅支持 ``lineup="firms_only"``：取 ``firm_a/firm_b/(firm_c)/(firm_d)``
+    前缀，3+ 方不再包含 investor / regulator；``strict_design_v1`` 在
+    firms-only 模式始终为 ``False``。
 
     ``outcome_rule_entropy``：见 ``_build_predefined_outcome_rule``；LLM 合成脚本默认传入随机十六进制串。
     """
@@ -926,9 +921,7 @@ def build_negotiation_game_metadata_bundle(
     n = num_participants if num_participants is not None else (4 if quartet else 2)
     if n < 2 or n > 4:
         raise ValueError(f"num_participants must be 2..4, got {n}")
-    strict = (
-        lineup == NEGOTIATION_LINEUP_FIRMS_ONLY and quartet and n == 4
-    )
+    strict = False
     env_ctx = _infer_environment_context(
         codename=codename, scenario_text=scenario_text, scene_type_hint=scene_type_hint
     )
@@ -961,7 +954,7 @@ def build_negotiation_game_metadata_bundle(
         "quartet": quartet,
         "num_participants": n,
         "lineup": lineup,
-        "institutional_roles_enabled": bool(lineup == NEGOTIATION_LINEUP_FIRMS_ONLY),
+        "institutional_roles_enabled": False,
         "contract_check_mode": "rule_engine_without_institutional",
         "contract_check_rules": {
             "financing_rule": (
@@ -1004,8 +997,8 @@ def build_negotiation_game_metadata_bundle(
             "firm_firm_competition": "mandatory",
             "description": (
                 "Synthetic benchmarks: every firm_a..firm_d pair is modeled as direct commercial rivalry "
-                "(negative trust_bias in social_graph.edges). Firm↔investor/regulator encodes funding/compliance "
-                "asymmetry; investor↔regulator is institutional coordination, not profit rivalry."
+                "(negative trust_bias in social_graph.edges). Funding and compliance checks are handled by "
+                "the rule engine, not by separate investor/regulator participant roles."
             ),
         },
     }
@@ -1022,7 +1015,7 @@ class NegotiationStoredScenario:
     num_participants: int
     strict_design_v1: bool
     params: NegotiationTimelineParams
-    #: 角色阵型："with_institutional"（含 investor/regulator）或 "firms_only"（3+ 家公司）。
+    #: 角色阵型；当前仅支持 "firms_only"（3+ 家公司）。
     lineup: str = NEGOTIATION_LINEUP_FIRMS_ONLY
 
     @property

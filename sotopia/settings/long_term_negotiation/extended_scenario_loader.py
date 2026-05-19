@@ -400,9 +400,7 @@ def build_extended_negotiation_game_metadata_bundle(
     timeline_meta = asdict(params)
     timeline_meta["external_event_specs"] = list(timeline_meta.get("external_event_specs") or ())
 
-    strict = (
-        effective_lineup == NEGOTIATION_LINEUP_FIRMS_ONLY and quartet and n == 4
-    )
+    strict = False
 
     env_ctx = _infer_environment_context(
         codename=codename, scenario_text=scenario_text, scene_type_hint=scene_type_hint
@@ -448,9 +446,7 @@ def build_extended_negotiation_game_metadata_bundle(
         "quartet": quartet,
         "num_participants": n,
         "lineup": effective_lineup,
-        "institutional_roles_enabled": bool(
-            effective_lineup == NEGOTIATION_LINEUP_FIRMS_ONLY
-        ),
+        "institutional_roles_enabled": False,
         "contract_check_mode": "rule_engine_without_institutional",
         "timeline": timeline_meta,
         "design_doc": design_doc,

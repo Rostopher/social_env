@@ -25,7 +25,6 @@ from sotopia.settings.long_term_negotiation import (
     CANONICAL_NEGOTIATION_ROSTER,
     FIRM_ROLES_ORDER,
     NEGOTIATION_LINEUP_FIRMS_ONLY,
-    NEGOTIATION_LINEUP_WITH_INSTITUTIONAL,
     SESSION_FIRMS_ONLY_ROLE_ORDER,
     default_agent_resources_bundle,
     negotiation_role_order,
@@ -41,8 +40,10 @@ from sotopia.settings.long_term_negotiation.scenario_loader import (
 
 class FirmsOnlyRosterTest(unittest.TestCase):
     def test_canonical_roster_includes_extra_firms(self) -> None:
-        for r in ("firm_a", "firm_b", "firm_c", "firm_d", "investor", "regulator"):
+        for r in ("firm_a", "firm_b", "firm_c", "firm_d"):
             self.assertIn(r, CANONICAL_NEGOTIATION_ROSTER, msg=r)
+        self.assertNotIn("investor", CANONICAL_NEGOTIATION_ROSTER)
+        self.assertNotIn("regulator", CANONICAL_NEGOTIATION_ROSTER)
         self.assertEqual(
             FIRM_ROLES_ORDER, ("firm_a", "firm_b", "firm_c", "firm_d")
         )
@@ -67,15 +68,13 @@ class FirmsOnlyRosterTest(unittest.TestCase):
         )
         self.assertEqual(roster4, ("firm_a", "firm_b", "firm_c", "firm_d"))
 
-    def test_default_negotiation_roster_with_institutional(self) -> None:
-        roster3 = default_negotiation_roster(
-            num_participants=3, lineup=NEGOTIATION_LINEUP_WITH_INSTITUTIONAL
-        )
-        self.assertEqual(roster3, ("firm_a", "firm_b", "investor"))
-        self.assertEqual(
-            negotiation_role_order(NEGOTIATION_LINEUP_WITH_INSTITUTIONAL),
-            ("firm_a", "firm_b", "investor", "regulator"),
-        )
+    def test_institutional_lineup_is_not_supported(self) -> None:
+        with self.assertRaises(ValueError):
+            default_negotiation_roster(
+                num_participants=3, lineup="with_institutional"
+            )
+        with self.assertRaises(ValueError):
+            negotiation_role_order("with_institutional")
 
     def test_game_metadata_lineup_roundtrip(self) -> None:
         params = NegotiationTimelineParams(
@@ -91,6 +90,7 @@ class FirmsOnlyRosterTest(unittest.TestCase):
         self.assertEqual(gm["lineup"], NEGOTIATION_LINEUP_FIRMS_ONLY)
         self.assertEqual(gm["num_participants"], 3)
         self.assertFalse(gm["strict_design_v1"])
+        self.assertFalse(gm["institutional_roles_enabled"])
 
         parsed = parsed_scenario_from_game_metadata("env_pk_dummy", gm=gm)
         self.assertEqual(parsed.lineup, NEGOTIATION_LINEUP_FIRMS_ONLY)

@@ -339,7 +339,7 @@ class LongTermNegotiationEnv(MessengerMixin):
                 f"ACTIVE SESSION — Day {day}, Slot {slot}.\n"
                 "Available operations:\n"
                 "  speak: natural language\n"
-                "  action: propose_contract / accept_contract / sign_contract / amend_contract\n"
+                "  action: propose_contract / accept / reject_contract / amend_contract / sign / contract_share / terminate_negotiation\n"
                 "  session_control: leave / terminate_session"
             ),
             Phase.POST_SESSION: (
@@ -375,7 +375,9 @@ class LongTermNegotiationEnv(MessengerMixin):
         for a in self.agents:
             if self.ctrl.is_withdrawn(a):
                 continue
-            self.agents[a].recv_message("Environment", SimpleMessage(message=msg))
+            recv = getattr(self.agents[a], "recv_message", None)
+            if callable(recv):
+                recv("Environment", SimpleMessage(message=msg))
 
     async def run_episode_async(self, max_macro_steps: int = 2000) -> str:
         """推进直到 ``Phase.TERMINATED`` 或步数上限。返回 terminal 原因字符串。"""
@@ -527,7 +529,10 @@ class LongTermNegotiationEnv(MessengerMixin):
         async def one(a: str) -> None:
             obs = self.ctrl.observation_for_scheduling_invite(a, self._digest(a))
             act = await self.agents[a].aact(obs)
-            self.agents[a].recv_message(a, SimpleMessage(message=self.agents[a].name + ": " + act.to_natural_language() + "\n"))
+            recv = getattr(self.agents[a], "recv_message", None)
+            if callable(recv):
+                sender_name = str(getattr(self.agents[a], "name", a))
+                recv(a, SimpleMessage(message=sender_name + ": " + act.to_natural_language() + "\n"))
             pl = parse_agent_action_payload(act.argument) if act.action_type == "action" else None
             if pl:
                 self.ctrl.submit_invite_json(a, pl)
@@ -540,7 +545,10 @@ class LongTermNegotiationEnv(MessengerMixin):
         async def one(a: str) -> None:
             obs = self.ctrl.observation_for_scheduling_response(a, self._digest(a))
             act = await self.agents[a].aact(obs)
-            self.agents[a].recv_message(a, SimpleMessage(message=self.agents[a].name + ": " + act.to_natural_language() + "\n"))
+            recv = getattr(self.agents[a], "recv_message", None)
+            if callable(recv):
+                sender_name = str(getattr(self.agents[a], "name", a))
+                recv(a, SimpleMessage(message=sender_name + ": " + act.to_natural_language() + "\n"))
             pl = parse_agent_action_payload(act.argument) if act.action_type == "action" else None
             if pl:
                 self.ctrl.submit_response_json(a, pl)

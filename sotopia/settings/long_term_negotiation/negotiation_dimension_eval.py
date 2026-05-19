@@ -185,6 +185,81 @@ def _build_agent_key_instruction(num_agents: int) -> str:
     )
 
 
+def _safe_text_attr(obj: Any, name: str) -> str:
+    """Read a possibly property-backed text field without letting missing goals abort eval."""
+    try:
+        value = getattr(obj, name)
+    except Exception:
+        return ""
+    return str(value or "").strip()
+
+
+def _profile_lines_from_mapping(data: dict[str, Any]) -> list[str]:
+    fields = (
+        ("display_name", "Name"),
+        ("name", "Name"),
+        ("first_name", "First name"),
+        ("last_name", "Last name"),
+        ("age", "Age"),
+        ("occupation", "Occupation"),
+        ("background", "Background"),
+        ("public_info", "Background"),
+        ("personality", "Personality"),
+        ("personality_and_values", "Personality and values"),
+        ("emotion_traits", "Emotion traits"),
+        ("language_style", "Language style"),
+        ("decision_style", "Decision style"),
+        ("decision_making_style", "Decision style"),
+        ("example_utterances", "Example utterances"),
+        ("big_five", "Big five"),
+        ("profile_source", "Profile source"),
+    )
+    lines: list[str] = []
+    seen: set[tuple[str, str]] = set()
+    for key, label in fields:
+        if key not in data:
+            continue
+        raw = data.get(key)
+        if raw is None:
+            continue
+        if isinstance(raw, (list, tuple)):
+            text = " | ".join(str(x).strip() for x in raw if str(x).strip())
+        else:
+            text = str(raw).strip()
+        if not text:
+            continue
+        item = (label, text)
+        if item in seen:
+            continue
+        seen.add(item)
+        lines.append(f"{label}: {text}")
+    return lines
+
+
+def _profile_lines_from_agent_profile(profile: Any) -> list[str]:
+    if profile is None:
+        return []
+    data: dict[str, Any] = {}
+    for name in (
+        "first_name",
+        "last_name",
+        "age",
+        "occupation",
+        "public_info",
+        "personality_and_values",
+        "decision_making_style",
+        "big_five",
+    ):
+        value = _safe_text_attr(profile, name)
+        if value:
+            data[name] = value
+    fn = str(data.get("first_name", "")).strip()
+    ln = str(data.get("last_name", "")).strip()
+    if fn or ln:
+        data["display_name"] = " ".join(x for x in (fn, ln) if x)
+    return _profile_lines_from_mapping(data)
+
+
 def _extract_agent_profiles(
     env: Any,
     agent_roles: list[str],
@@ -192,18 +267,30 @@ def _extract_agent_profiles(
     """从环境中提取各 agent 的 profile/goal 文本。"""
     profiles: dict[str, str] = {}
     agents_map = getattr(env, "agents", {}) or {}
+    snapshot_map = getattr(env, "agent_profile_snapshots", {}) or {}
     for role in agent_roles:
         agent = agents_map.get(role)
-        if agent is None:
-            profiles[role] = f"Role: {role}"
-            continue
         parts: list[str] = []
-        # goal
-        goal = str(getattr(agent, "goal", "") or "").strip()
+
+        snap = snapshot_map.get(role)
+        if isinstance(snap, dict):
+            parts.extend(_profile_lines_from_mapping(snap))
+
+        if agent is None:
+            if not parts:
+                parts.append(f"Role: {role}")
+            profiles[role] = "\n".join(parts)
+            continue
+
+        profile = getattr(agent, "profile", None)
+        for line in _profile_lines_from_agent_profile(profile):
+            if line not in parts:
+                parts.append(line)
+
+        goal = _safe_text_attr(agent, "goal")
         if goal:
             parts.append(f"Goal: {goal}")
-        # personality / background if available
-        bg = str(getattr(agent, "background", "") or "").strip()
+        bg = _safe_text_attr(agent, "background")
         if bg:
             parts.append(f"Background: {bg}")
         if not parts:
