@@ -69,9 +69,9 @@ echo "执行轨迹: runs/execution_traces/"
 
 
 # 可视化
-export OPENAI_API_BASE=https://api.deepseek.com
-export CUSTOM_API_KEY=sk-4b5a28b9dbd345ef9cfd67d6fb34e9e6
-export SOTOPIA_STORAGE_BACKEND=local
-export SOTOPIA_MAX_RENDERED_USER_CHARS=0
-export CONDA_PYTHON_EXE=/home/yphao/.conda/envs/social_env/bin/python   
-python visualizer/server.py --data-dir runs --port 18090 --host 0.0.0.0
+# export OPENAI_API_BASE=https://api.deepseek.com
+# export CUSTOM_API_KEY=sk-4b5a28b9dbd345ef9cfd67d6fb34e9e6
+# export SOTOPIA_STORAGE_BACKEND=local
+# export SOTOPIA_MAX_RENDERED_USER_CHARS=0
+# export CONDA_PYTHON_EXE=/home/yphao/.conda/envs/social_env/bin/python   
+# python visualizer/server.py --data-dir runs --port 18090 --host 0.0.0.0

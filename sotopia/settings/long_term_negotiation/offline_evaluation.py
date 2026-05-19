@@ -63,7 +63,11 @@ class ExecutionRecordEnv:
         self.last_episode_macro_steps = int(data.get("macro_steps_used", 0) or 0)
         self.agent_display_names = dict(data.get("agent_display_names") or {})
         # 双维度评测需要 agent profiles（从 DB 加载的场景绑定）
-        self.agents: dict[str, Any] = {}
+        agent_goals = data.get("agent_goals") or {}
+        self.agents: dict[str, Any] = {
+            role: _AgentGoalProxy(goal=goal_str)
+            for role, goal_str in agent_goals.items()
+        }
         self.inbox: list[tuple[str, Any]] = []
 
     def recv_message(self, source: str, message: Any) -> None:
@@ -92,7 +96,10 @@ class _ContractProxy:
     def get(self, key: str, default: Any = None) -> Any:
         return self._d.get(key, default)
 
-
+class _AgentGoalProxy:
+    def __init__(self, goal: str="") -> None:
+        self.goal = goal
+        self.background = ""
 # ── 单条离线评测 ──
 
 

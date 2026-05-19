@@ -849,3 +849,73 @@ python visualizer/server.py --port 18090 --data-dir runs/
 | Rule Metrics | 规则指标详情 |
 
 选中左边栏 Scenario 下拉可在右侧最上方展示场景详情（scenario text / timeline / market_state）。
+
+log的内容
+scheduling_log
+
+  [day, slot, agent, action]
+  [1, 1, "firm_a", "invited Riley Carter, Jordan Hayes: discuss pricing"]
+  [1, 1, "firm_b", "accepted invitation from Riley Carter"]
+  记录调度阶段的邀请/应答动作。
+  
+event_log / execution_timeline
+
+  {"kind": "world_terminate", "terminal_state": "timeout", "calendar_day": 3}
+  {"kind": "contract_proposed", "contract_id": "abc123", "agent": "firm_a"}
+  {"kind": "end_of_day_bundle", "closing_calendar_day": 1, "scripts_triggered_pks": []}
+  记录世界级事件（合同生命周期、日结算、终止等）。
+
+session_log 记录每个 slot 结束时的完整会话快照，每 slot 追加一条：
+
+  {
+    "kind": "post_session_bookkeeping",
+    "day": 2,
+    "slot": 1,
+    "t_end_global_turn": 86,
+    "slot_closure_reason": "session_max_total_turns_T_s",
+    "session_ids": ["abc123", "def456"],
+    "closed_sessions_detail": [
+      {"session_id": "abc123", "participants": ["firm_a", "firm_b"]},
+      {"session_id": "def456", "participants": ["firm_c", "firm_a"]}
+    ],
+    "sessions_closed_records": [
+      {"session_id": "abc123", "end_reason": "session_max_total_turns_T_s", "t_end_global_turn": 45}
+    ],
+    "transcript": [
+      {"session_id": "abc123", "agent": "firm_a", "content": "I'll take 50 boxes at 2.50", "viewers_at_send": ["firm_a", "firm_b"]}
+    ],
+    "negotiation_contracts_snapshot": [{
+      "contract_id": "abc", "status": "proposed", "parties": ["firm_a", "firm_b"],
+      "acceptances": {"firm_a": null, "firm_b": true},
+      "signatures": {}
+    }],
+    "budget_formal_actions_today": {"firm_a": 2, "firm_b": 1},
+    "viewer_bookkeeping_one_liner": {}
+  }
+
+  关键字段
+
+  ┌────────────────────────────────┬────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┐
+  │              字段              │                                                              内容                                                              │
+  ├────────────────────────────────┼────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+  │ slot_closure_reason            │ 为什么关闭：session_max_total_turns_T_s / all_participants_hit_K_s / insufficient_participants / scheduling_yielded_no_session │
+  ├────────────────────────────────┼────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+  │ transcript                     │ 本 slot 所有 session 的发言记录（agent + content + 哪些人能看到）                                                              │
+  ├────────────────────────────────┼────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+  │ negotiation_contracts_snapshot │ slot 结束时全部合同的快照（status、acceptances、signatures）                                                                   │
+  ├────────────────────────────────┼────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+  │ closed_sessions_detail         │ 每个 session 的参与者名单                                                                                                      │
+  ├────────────────────────────────┼────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+  │ budget_formal_actions_today    │ 当日每个 agent 的 formal action 消耗                                                                                           │
+  └────────────────────────────────┴────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘
+
+  与 action_log / message_log 的区别
+
+  ┌─────────────┬────────────────────┬──────────────────────────────────────────────────┐
+  │     Log     │        粒度        │                       内容                       │
+  ├─────────────┼────────────────────┼──────────────────────────────────────────────────┤
+  │ action_log  │ 每次 formal action │ 结构化审计记录（valid/reason/verb）              │
+  ├─────────────┼────────────────────┼──────────────────────────────────────────────────┤
+  │ message_log │ 每次发言           │ 自然语言行 + in-session 上下文                   │
+  ├─────────────┼────────────────────┼──────────────────────────────────────────────────┤
+  │ session_log │ 每 slot            │ 整个 slot 的收口快照（transcript + 合同 + 预算） │

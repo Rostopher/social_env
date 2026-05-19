@@ -207,6 +207,7 @@ def build_episode_execution_record(
         "macro_steps_used": int(getattr(env, "last_episode_macro_steps", 0) or 0),
         "agent_names": list(getattr(ctrl, "agent_names", []) or []),
         "agent_display_names": dict(getattr(env, "agent_display_names", {}) or {}),
+        "agent_goals": dict(getattr(env, "agent_goals", {}) or {}),
         "system_state_agent_resources_end": system_resources_end,
         "messenger_inbox": _serialize_messenger_inbox(env),
         "visible_history_by_agent": _visible_history_full(ctrl),

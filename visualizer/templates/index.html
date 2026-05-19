@@ -513,21 +513,63 @@ function buildOverview(overall, rows, data) {
         h += '</div>';
     }
 
-    // Dimension scores per agent with icons
-    const dimScores = overall.llm_dimension_scores_mean || {};
-    for (const [agent, dims] of Object.entries(dimScores)) {
-        if (!dims || typeof dims !== 'object') continue;
-        const cc = cardColor(agent);
-        h += '<div class="agent-card '+cc+'"><div class="card-hdr">'+agentAvatarEl(agent)+'<h4>'+esc(agent)+'</h4></div>';
-        const os = dims.overall_score;
-        if (os !== undefined) h += '<div class="overall">'+fmtNum(os)+'</div>';
-        for (const [dk, dv] of Object.entries(dims)) {
-            if (dk === 'overall_score') continue;
-            const pct = Math.max(0, Math.min(100, (Number(dv)/10)*100));
-            const barColor = pct >= 60 ? '#3fb950' : pct >= 30 ? '#d2991d' : '#f85149';
-            h += '<div class="dim-row"><span class="dim-name">'+esc(dk)+'</span><div class="dim-bar-wrap"><div class="dim-bar" style="width:'+pct+'%;background:'+barColor+';"></div></div><span class="dim-val">'+fmtNum(dv)+'</span></div>';
+    // Dimension scores per agent with icons — from two_dim_eval rows
+    const agentDimMap = {};
+    const agentTermMap = {};
+    const dimLabels = {
+        'language_style_consistency': 'Language',
+        'emotion_expression_fidelity': 'Emotion',
+        'persona_voice_distinctiveness': 'Persona',
+        'decision_style_alignment': 'Decision',
+        'goal_behavioral_competence': 'Goal',
+    };
+    rows.forEach(r => {
+        const tde = r.two_dim_eval || {};
+        const evals = tde.agent_evaluations || {};
+        for (const [agent, dims] of Object.entries(evals)) {
+            if (!dims || typeof dims !== 'object') continue;
+            if (!agentDimMap[agent]) { agentDimMap[agent] = {}; agentTermMap[agent] = []; }
+            agentTermMap[agent].push(r.terminal||'?');
+            for (const [dk, dv] of Object.entries(dims)) {
+                if (typeof dv === 'object' && dv !== null && typeof dv.score === 'number') {
+                    if (!agentDimMap[agent][dk]) agentDimMap[agent][dk] = [];
+                    agentDimMap[agent][dk].push(dv.score);
+                }
+            }
         }
-        h += '</div>';
+    });
+    const agentNames = Object.keys(agentDimMap).sort();
+    if (agentNames.length) {
+        for (const agent of agentNames) {
+            const cc = cardColor(agent);
+            const terms = agentTermMap[agent] || [];
+            const succ = terms.filter(t => t==='success').length;
+            h += '<div class="agent-card '+cc+'"><div class="card-hdr">'+agentAvatarEl(agent)+'<h4>'+esc(agent)+'</h4></div>';
+            h += '<div style="font-size:12px;color:#8b949e;margin-bottom:6px;">'+terms.length+' ep · '+succ+' success</div>';
+            for (const [dk, scores] of Object.entries(agentDimMap[agent])) {
+                const mean = scores.reduce((a,b)=>a+b,0)/scores.length;
+                const pct = Math.max(0, Math.min(100, (mean/10)*100));
+                const barColor = pct >= 60 ? '#3fb950' : pct >= 30 ? '#d2991d' : '#f85149';
+                const label = dimLabels[dk] || dk;
+                h += '<div class="dim-row"><span class="dim-name">'+esc(label)+'</span><div class="dim-bar-wrap"><div class="dim-bar" style="width:'+pct+'%;background:'+barColor+';"></div></div><span class="dim-val">'+mean.toFixed(2)+'</span></div>';
+            }
+            h += '</div>';
+        }
+    } else {
+        // Fallback to old llm_dimension_scores_mean
+        const dimScores = overall.llm_dimension_scores_mean || {};
+        for (const [agent, dims] of Object.entries(dimScores)) {
+            if (!dims || typeof dims !== 'object') continue;
+            const cc = cardColor(agent);
+            h += '<div class="agent-card '+cc+'"><div class="card-hdr">'+agentAvatarEl(agent)+'<h4>'+esc(agent)+'</h4></div>';
+            for (const [dk, dv] of Object.entries(dims)) {
+                if (dk === 'overall_score') continue;
+                const pct = Math.max(0, Math.min(100, (Number(dv)/10)*100));
+                const barColor = pct >= 60 ? '#3fb950' : pct >= 30 ? '#d2991d' : '#f85149';
+                h += '<div class="dim-row"><span class="dim-name">'+esc(dk)+'</span><div class="dim-bar-wrap"><div class="dim-bar" style="width:'+pct+'%;background:'+barColor+';"></div></div><span class="dim-val">'+fmtNum(dv)+'</span></div>';
+            }
+            h += '</div>';
+        }
     }
 
     h += '</div>';

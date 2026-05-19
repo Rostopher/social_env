@@ -618,6 +618,7 @@ async def run_llm_negotiation_episode_evaluation(
             ex_path = Path(execution_trace_dir).resolve() / safe_execution_trace_filename(
                 execution_trace_tag or "negotiation_episode"
             )
+            agent_goals = {role: str(getattr(ag, "goal", "")) for role, ag in agents_map.items()}
             write_episode_execution_record(
                 env,
                 ex_path,

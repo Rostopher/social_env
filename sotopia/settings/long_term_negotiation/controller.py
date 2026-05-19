@@ -1379,9 +1379,9 @@ class NegotiationWorldController:
                 return
             if verb == "propose_contract":
                 self._formal_propose(agent, payload, resources_snapshot)
-            elif verb == "sign":
+            elif verb == "sign_contract":
                 self._formal_sign(agent, payload, resources_snapshot)
-            elif verb == "accept":
+            elif verb == "accept_contract":
                 self._formal_accept(agent, payload)
             elif verb == "reject_contract":
                 self._formal_reject_contract(agent, payload)
@@ -1553,7 +1553,7 @@ class NegotiationWorldController:
             return
         if not self._formal_budget_allows_increment(agent, verb="propose_contract"):
             return
-        cid = uuid.uuid4().hex[:14]
+        cid = str(payload.get("contract_id") or "").strip() or uuid.uuid4().hex[:14]
         res = resources_snapshot()
         terms = dict(payload.get("terms") or {})
 
@@ -1656,7 +1656,7 @@ class NegotiationWorldController:
             self._audit_action(
                 agent=agent,
                 negotiation_op="formal",
-                verb="accept",
+                verb="accept_contract",
                 valid=False,
                 reason="unknown_contract_id",
                 extra={"contract_id": cid},
@@ -1666,7 +1666,7 @@ class NegotiationWorldController:
             self._audit_action(
                 agent=agent,
                 negotiation_op="formal",
-                verb="accept",
+                verb="accept_contract",
                 valid=False,
                 reason="contract_not_visible",
                 extra={"contract_id": cid},
@@ -1676,7 +1676,7 @@ class NegotiationWorldController:
             self._audit_action(
                 agent=agent,
                 negotiation_op="formal",
-                verb="accept",
+                verb="accept_contract",
                 valid=False,
                 reason="contract_not_live",
                 extra={"contract_id": cid, "status": c.status},
@@ -1686,7 +1686,7 @@ class NegotiationWorldController:
             self._audit_action(
                 agent=agent,
                 negotiation_op="formal",
-                verb="accept",
+                verb="accept_contract",
                 valid=False,
                 reason="accept_reserved_for_principal_parties",
             )
@@ -1816,7 +1816,7 @@ class NegotiationWorldController:
             return
         if not self._formal_budget_allows_increment(agent, verb="amend_contract"):
             return
-        cid = uuid.uuid4().hex[:14]
+        cid = str(payload.get("contract_id") or "").strip() or uuid.uuid4().hex[:14]
         res = resources_snapshot()
         terms = dict(parent.terms)
         terms.update(dict(payload.get("terms") or {}))
@@ -1959,7 +1959,7 @@ class NegotiationWorldController:
             self._audit_action(
                 agent=agent,
                 negotiation_op="formal",
-                verb="sign",
+                verb="sign_contract",
                 valid=False,
                 reason="unknown_contract_id",
                 extra={"contract_id": cid},
@@ -1969,7 +1969,7 @@ class NegotiationWorldController:
             self._audit_action(
                 agent=agent,
                 negotiation_op="formal",
-                verb="sign",
+                verb="sign_contract",
                 valid=False,
                 reason="contract_not_visible",
                 extra={"contract_id": cid},
@@ -1979,7 +1979,7 @@ class NegotiationWorldController:
             self._audit_action(
                 agent=agent,
                 negotiation_op="formal",
-                verb="sign",
+                verb="sign_contract",
                 valid=False,
                 reason="contract_not_live",
                 extra={"contract_id": cid},
@@ -1989,7 +1989,7 @@ class NegotiationWorldController:
             self._audit_action(
                 agent=agent,
                 negotiation_op="formal",
-                verb="sign",
+                verb="sign_contract",
                 valid=False,
                 reason="sign_requires_prior_mutual_principal_accept",
                 extra={"contract_id": cid},
@@ -2001,7 +2001,7 @@ class NegotiationWorldController:
             self._audit_action(
                 agent=agent,
                 negotiation_op="formal",
-                verb="sign",
+                verb="sign_contract",
                 valid=False,
                 reason="sign_must_be_in_same_session_as_proposal",
                 extra={"contract_id": cid, "created_session": c.created_at.get("session_id")},
@@ -2011,13 +2011,13 @@ class NegotiationWorldController:
             self._audit_action(
                 agent=agent,
                 negotiation_op="formal",
-                verb="sign",
+                verb="sign_contract",
                 valid=False,
                 reason="sign_reserved_for_principal_parties",
                 extra={"contract_id": cid},
             )
             return
-        if not self._formal_budget_allows_increment(agent, verb="sign"):
+        if not self._formal_budget_allows_increment(agent, verb="sign_contract"):
             return
         c.signatures[agent] = True
         self._contract_append_history(c, "contract.sign", agent, detail={"contract_id": cid})
@@ -2025,7 +2025,7 @@ class NegotiationWorldController:
         self._audit_action(
             agent=agent,
             negotiation_op="formal",
-            verb="sign",
+            verb="sign_contract",
             valid=True,
             reason="signed_partial",
             extra={"contract_id": cid},

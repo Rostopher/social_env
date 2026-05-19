@@ -66,12 +66,12 @@ Or {"negotiation_op":"sched_pass"}. Accept at most ONE invite targeting you; oth
 
 [Session — speak / action]
 Use action_type='speak' for natural language, or action_type='action' with JSON for formal ops:
-  propose:     {"negotiation_op":"formal","verb":"propose_contract","terms":{price,...},"parties":["Name1","Name2"]} 
-  accept:      {"negotiation_op":"formal","verb":"accept","contract_id":"optional"}
-  reject:      {"negotiation_op":"formal","verb":"reject_contract","contract_id":"optional"}
-  amend:       {"negotiation_op":"formal","verb":"amend_contract","contract_id":"<parent>","terms":{...}}
-  sign:        {"negotiation_op":"formal","verb":"sign","contract_id":"optional"}
-  share:       {"negotiation_op":"formal","verb":"contract_share","contract_id":"...","receiver":"<name>"}
+  propose:     {"negotiation_op":"formal","verb":"propose_contract","terms":{price,...},"parties":["Name1","Name2"], "contract_id": "needed if you want to propose a new contract"} 
+  accept:      {"negotiation_op":"formal","verb":"accept_contract","contract_id":"needed"}
+  reject:      {"negotiation_op":"formal","verb":"reject_contract","contract_id":"needed"}
+  amend:       {"negotiation_op":"formal","verb":"amend_contract","contract_id":"needed","terms":{...}}
+  sign:        {"negotiation_op":"formal","verb":"sign_contract","contract_id":"needed"}
+  share:       {"negotiation_op":"formal","verb":"contract_share","contract_id":"needed","receiver":"<name>"}
   terminate:   {"negotiation_op":"terminate_negotiation"} # you can leave the entire negotiation by terminating the negotiation
   leave:       {"negotiation_op":"session_control","verb":"leave"} or {"negotiation_op":"session_control","verb":"terminate_session"}
 All JSON uses personal names. Only include fields shown in examples. If you think the negotiation is not going to be successful or has already achieved your goal, you can terminate the negotiation by using the "terminate_negotiation" action.
