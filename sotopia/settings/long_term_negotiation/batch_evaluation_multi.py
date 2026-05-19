@@ -495,8 +495,11 @@ def print_evaluation_summary_multi(
             if dim_means:
                 typer.echo(f"  [Two-Dim Eval] (n={n_with})")
                 for dim_key, dim_label in (
-                    ("persona_style_consistency", "Persona & Style"),
-                    ("goal_behavioral_competence", "Goal & Behavior"),
+                    ("language_style_consistency", "Language"),
+                    ("emotion_expression_fidelity", "Emotion"),
+                    ("persona_voice_distinctiveness", "Persona"),
+                    ("decision_style_alignment", "Decision"),
+                    ("goal_behavioral_competence", "Goal"),
                 ):
                     mean_v = dim_means.get(f"{dim_key}_mean")
                     min_v = dim_means.get(f"{dim_key}_min")
@@ -506,6 +509,44 @@ def print_evaluation_summary_multi(
 
     typer.echo("")
     typer.echo(typer.style("=" * 64, fg=typer.colors.BRIGHT_MAGENTA))
+
+
+def _mean_per_agent_dimensions(rows: list[dict[str, Any]]) -> dict[str, dict[str, float]]:
+    """对每条 episode 的 two_dim_eval.agent_evaluations 按 agent 聚合各维度均值。"""
+    dim_keys = [
+        "language_style_consistency",
+        "emotion_expression_fidelity",
+        "persona_voice_distinctiveness",
+        "decision_style_alignment",
+        "goal_behavioral_competence",
+    ]
+    sums: dict[str, dict[str, float]] = {}
+    counts: dict[str, dict[str, int]] = {}
+    for row in rows:
+        tde = row.get("two_dim_eval")
+        if not isinstance(tde, dict):
+            continue
+        evals = tde.get("agent_evaluations") or {}
+        for agent, dims in evals.items():
+            if not isinstance(dims, dict):
+                continue
+            a_sums = sums.setdefault(agent, {})
+            a_cnts = counts.setdefault(agent, {})
+            for dim_key in dim_keys:
+                dv = dims.get(dim_key, {}) if isinstance(dims.get(dim_key), dict) else {}
+                s = dv.get("score")
+                if isinstance(s, (int, float)):
+                    a_sums[dim_key] = a_sums.get(dim_key, 0.0) + float(s)
+                    a_cnts[dim_key] = a_cnts.get(dim_key, 0) + 1
+    out: dict[str, dict[str, float]] = {}
+    for agent, a_sums in sums.items():
+        a_cnts = counts.get(agent, {})
+        out[agent] = {
+            f"{dim_key}_mean": a_sums[dim_key] / a_cnts[dim_key]
+            for dim_key in dim_keys
+            if a_cnts.get(dim_key, 0) > 0
+        }
+    return out
 
 
 def _print_via_overall(rows: list[dict[str, Any]], overall: dict[str, Any]) -> None:
@@ -594,9 +635,34 @@ def _print_via_overall(rows: list[dict[str, Any]], overall: dict[str, Any]) -> N
                 shown = True
             typer.echo(f"  {label:<28s} {_fmt(val)}")
 
+    dim_labels = [
+        ("language_style_consistency", "Language Style"),
+        ("emotion_expression_fidelity", "Emotion Fidelity"),
+        ("persona_voice_distinctiveness", "Persona Voice"),
+        ("decision_style_alignment", "Decision Style"),
+        ("goal_behavioral_competence", "Goal & Behavior"),
+    ]
     llm_overall = overall.get("llm_overall_mean")
     llm_dims = overall.get("llm_dimension_scores_mean")
     two_dim_agg = overall.get("two_dim_eval_aggregate")
+    # ── Contract Summary ──
+    all_contracts: list[dict[str, Any]] = []
+    for r in rows:
+        cs = r.get("contracts") or {}
+        for cid, cd in cs.items():
+            if isinstance(cd, dict):
+                cd["_episode_seq"] = r.get("seq", "?")
+                all_contracts.append(cd)
+    if all_contracts:
+        typer.echo(typer.style("\n── Contracts ──", fg=typer.colors.YELLOW, bold=True))
+        for c in all_contracts:
+            status = c.get("status", "?")
+            parties = c.get("parties", [])
+            terms = c.get("terms", {})
+            price = terms.get("price", "?") if isinstance(terms, dict) else "?"
+            cid_short = str(c.get("contract_id", "?"))[:16]
+            typer.echo(f"  [{c.get('_episode_seq','?')}] {cid_short}  status={status}  parties={parties}  price={price}")
+
     if llm_overall or llm_dims or two_dim_agg:
         typer.echo(typer.style("\n── LLM Evaluation (mean) ──", fg=typer.colors.YELLOW, bold=True))
         if llm_overall and isinstance(llm_overall, dict):
@@ -613,15 +679,23 @@ def _print_via_overall(rows: list[dict[str, Any]], overall: dict[str, Any]) -> N
             n_with = two_dim_agg.get("n_episodes_with_two_dim_eval", 0)
             if dim_means:
                 typer.echo(f"  Two-Dim Eval (n={n_with})")
-                for dim_key, dim_label in (
-                    ("persona_style_consistency", "Persona & Style Consistency"),
-                    ("goal_behavioral_competence", "Goal & Behavioral Competence"),
-                ):
+                for dim_key, dim_label in dim_labels:
                     mean_v = dim_means.get(f"{dim_key}_mean")
                     min_v = dim_means.get(f"{dim_key}_min")
                     max_v = dim_means.get(f"{dim_key}_max")
                     if mean_v is not None:
-                        typer.echo(f"    {dim_label:<34s} mean={_fmt(mean_v)}  min={_fmt(min_v)}  max={_fmt(max_v)}")
+                        typer.echo(f"    {dim_label:<18s} mean={_fmt(mean_v)}  min={_fmt(min_v)}  max={_fmt(max_v)}")
+
+        # ── Per-agent dimension breakdown ──
+        per_agent = _mean_per_agent_dimensions(rows)
+        if per_agent:
+            typer.echo(typer.style("\n── Per-Agent Dimensions ──", fg=typer.colors.CYAN, bold=True))
+            for agent, dims in sorted(per_agent.items()):
+                typer.echo(f"  [{agent}]")
+                for dim_key, dim_label in dim_labels:
+                    mean_v = dims.get(f"{dim_key}_mean")
+                    if mean_v is not None:
+                        typer.echo(f"    {dim_label:<18s} {_fmt(mean_v)}")
 
     typer.echo("")
     typer.echo(typer.style("=" * 64, fg=typer.colors.BRIGHT_BLACK))

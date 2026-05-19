@@ -118,6 +118,9 @@ class NegotiationWorldController:
         self._progress_flag_this_calendar_day: bool = False
         self._consecutive_idle_calendar_days: int = 0
 
+        #: ``terminate_negotiation`` 后退出的 agent，后续 scheduling/session 不再参与
+        self._withdrawn_agents: set[str] = set()
+
     def display_name_for(self, agent_id: str) -> str:
         """人名展示（观测 / 日志）；结构化状态仍存 canonical id。"""
         return self._agent_display_names.get(agent_id, agent_id)
@@ -165,6 +168,14 @@ class NegotiationWorldController:
         disp = dict(self._agent_display_names)
         self.__init__(agent_names, params, agent_display_names=disp)
 
+    @property
+    def active_agent_names(self) -> tuple[str, ...]:
+        """返回未退出的 agent 名列表。"""
+        return tuple(n for n in self.agent_names if n not in self._withdrawn_agents)
+
+    def is_withdrawn(self, agent: str) -> bool:
+        return agent in self._withdrawn_agents
+
     def start_episode(self) -> None:
         self.day = 1
         self.slot = 1
@@ -174,6 +185,7 @@ class NegotiationWorldController:
         pass
         self._external_event_queue = {n: [] for n in self.agent_names}
         self._progress_flag_this_calendar_day = False
+        self._withdrawn_agents.clear()
         self._consecutive_idle_calendar_days = 0
         self._clear_slot_state()
         self.phase = Phase.SCHEDULE_INVITE
@@ -555,7 +567,7 @@ class NegotiationWorldController:
         ex_req = json.dumps(
             {
                 "negotiation_op": "session_request",
-                "proposed_participants": [self.display_name_for(a) for a in self.agent_names],
+                "proposed_participants": [self.display_name_for(a) for a in self.active_agent_names],
                 "purpose": "Discuss terms for the next delivery window.",
             },
             ensure_ascii=False,
@@ -605,8 +617,9 @@ class NegotiationWorldController:
         else:
             header_lines.append("  (none)")
         # header_lines.append("You can use 'session_response' and 'session_response_batch' to respond to the invitations, or pass: {'negotiation_op':'sched_pass'} to skip responding this slot.")
-        a0 = self.agent_names[0]
-        a1 = self.agent_names[1] if len(self.agent_names) > 1 else self.agent_names[0]
+        active = self.active_agent_names
+        a0 = active[0]
+        a1 = active[1] if len(active) > 1 else active[0]
         ex_single = json.dumps(
             {
                 "negotiation_op": "session_response",
@@ -951,6 +964,9 @@ class NegotiationWorldController:
         bad = [x for x in pset if x not in self.agent_names]
         if bad:
             return f"unknown_agents:{bad}"
+        withdrawn_invited = [x for x in pset if x in self._withdrawn_agents]
+        if withdrawn_invited:
+            return f"withdrawn_agents_cannot_be_invited:{withdrawn_invited}"
         if agent in self._invites:
             return "already_submitted"
         self._invites[agent] = SessionInviteRecord(
@@ -1049,7 +1065,7 @@ class NegotiationWorldController:
         else:
             # 没有任何有效 session 时，将所有人拉入一个默认全体会话
             sid = uuid.uuid4().hex[:12]
-            all_participants = tuple(self.agent_names)
+            all_participants = tuple(self.active_agent_names)
             self._resolved_sessions = [
                 ResolvedSession(
                     session_id=sid,
@@ -1298,17 +1314,32 @@ class NegotiationWorldController:
                 return
             if not self._formal_budget_allows_increment(agent, verb="terminate_negotiation"):
                 return
-            if agent in PRINCIPAL_PARTY_ROLES:
-                self._terminate("terminated_by_agent")
-                self._formal_budget_commit_increment(agent)
-                self._audit_action(agent=agent, negotiation_op=op, verb=None, valid=True, reason="world_terminated")
-                return
+            # 仅该 agent 退出对话，世界继续；广播给所有剩余参与者
+            session_peers_before_removal = [p for p in sess.participants if p != agent]
+            self._withdrawn_agents.add(agent)
+            self._remove_from_active_session(agent)
+            self._formal_budget_commit_increment(agent)
+
+            broadcast_line = (
+                f"[System] {self.display_name_for(agent)} has withdrawn from the negotiation "
+                f"and will no longer participate in future scheduling or sessions."
+            )
+            for v in session_peers_before_removal:
+                self.visible_history.setdefault(v, []).append(broadcast_line)
+            # 也通知不在当前 session 中的其他活跃 agent
+            other_active = [
+                a for a in self.active_agent_names
+                if a != agent and a not in session_peers_before_removal
+            ]
+            for v in other_active:
+                self.visible_history.setdefault(v, []).append(broadcast_line)
+
             self._audit_action(
                 agent=agent,
                 negotiation_op=op,
                 verb=None,
-                valid=False,
-                reason="terminate_negotiation_unhandled_role",
+                valid=True,
+                reason="agent_withdrawn_from_negotiation",
             )
             return
 
@@ -1377,21 +1408,40 @@ class NegotiationWorldController:
         )
 
     def _remove_from_active_session(self, agent: str) -> None:
+        """从当前 session 及同一 slot 的所有 resolved session 中移除 agent。"""
         sess = self._current_session()
         if sess is None:
             return
         parts = list(sess.participants)
         if agent not in parts:
-            return
-        parts = [p for p in parts if p != agent]
-        new_sess = ResolvedSession(
-            session_id=sess.session_id,
-            day=sess.day,
-            slot=sess.slot,
-            participants=tuple(parts),
-        )
-        self._resolved_sessions[self._active_session_idx] = new_sess
-        if len(parts) < 2:
+            # 当前 session 已不含该 agent，但可能在其他 session 中
+            pass
+        else:
+            parts = [p for p in parts if p != agent]
+            new_sess = ResolvedSession(
+                session_id=sess.session_id,
+                day=sess.day,
+                slot=sess.slot,
+                participants=tuple(parts),
+            )
+            self._resolved_sessions[self._active_session_idx] = new_sess
+
+        # 同步从同一 slot 的所有 resolved session 中移除
+        for i in range(len(self._resolved_sessions)):
+            if i == self._active_session_idx:
+                continue
+            rs = self._resolved_sessions[i]
+            if agent in rs.participants:
+                new_parts = tuple(p for p in rs.participants if p != agent)
+                self._resolved_sessions[i] = ResolvedSession(
+                    session_id=rs.session_id,
+                    day=rs.day,
+                    slot=rs.slot,
+                    participants=new_parts,
+                )
+
+        current = self._current_session()
+        if current is not None and len(current.participants) < 2:
             self._pending_session_close_reason = "insufficient_participants_after_leave"
             self._advance_session_or_post()
 
@@ -1551,7 +1601,7 @@ class NegotiationWorldController:
         else:
             parties = set(PRINCIPAL_PARTY_ROLES) & set(sess.participants)
         if not parties:
-            parties = set(PRINCIPAL_PARTY_ROLES) & set(self.agent_names)
+            parties = set(PRINCIPAL_PARTY_ROLES) & set(self.active_agent_names)
         acceptances_dict = {p: None for p in sorted(parties)}
         created_at = {
             "day": self.day,
@@ -2076,7 +2126,12 @@ class NegotiationWorldController:
         )
 
     def terminated(self) -> bool:
-        return self.phase == Phase.TERMINATED
+        if self.phase == Phase.TERMINATED:
+            return True
+        if len(self.active_agent_names) < 2:
+            self._terminate("insufficient_active_participants")
+            return True
+        return False
 
 
 def parse_agent_action_payload(action_argument: Any) -> dict[str, Any] | None:

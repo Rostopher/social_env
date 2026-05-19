@@ -422,3 +422,156 @@ for ep in EpisodeLog.find(EpisodeLog.tag == 'try1').all():
 ## 共用底盘
 
 三者最后都 **走同一个 `run_async_server(...)`**（`sotopia/server.py`）。它负责：构造 `ParallelSotopiaEnv` + `LLMAgent` → 跑 `astep()` 循环 → 调 evaluator → 构造 `EpisodeLog` → 落库（如 `push_to_db=True`）。所以三个文件的差异只在"**怎么挑场景 / 怎么配模型 / 怎么聚合结果**"，**不在对话与评测内核**。
+
+---
+
+## 11. 长期谈判（Long-Term Negotiation）专用流程
+
+### 11.1 架构
+
+```
+生成阶段                    评测阶段                     可视化
+────────────────────────────────────────────────────────────
+llm_agent_profile_gen.py    llm_evaluation.py           visualizer/server.py
+  ↓                           ↓                           ↓
+AgentProfile (DB)          LongTermNegotiationEnv        Flask Web UI
+RelationshipProfile (DB)     ↓                           /api/runs
+EnvironmentProfile (DB)    run_episode_async()           /api/scenarios
+game_metadata               ↓                           /api/agent-profiles
+  ├── scenario_text        rule_metrics                 /api/relationships
+  ├── predefined_outcome_   two_dim_eval (5维)          /api/news
+  │   rule                 execution.json
+  ├── predefined_news_
+  │   briefs
+  ├── agent_psych_variables
+  └── deal_closure_pressure
+```
+
+### 11.2 运行命令
+
+```bash
+cd /netdisk/yphao/FC/game_MAS/social_env
+export SOTOPIA_STORAGE_BACKEND=local
+
+# ===== 场景合成 =====
+PYTHONPATH=. python scripts/generate_long_term_negotiation_llm_extended.py \
+    --model "custom/deepseek-v4-pro@https://api.deepseek.com" \
+    --agent-profile-model "custom/deepseek-v4-pro@https://api.deepseek.com" \
+    --n 3 --scenario-mix business_coopetition,wet_market_competition \
+    --mode-counts firms3=3 --concurrency 8 --timeline-labels D2,D3 \
+    --tag ltr_v2_merged \
+    --agent-profile-out long_term_negotiation_llm_agent_profiles.v2_merged.json
+
+# ===== 仅推理（不评测）=====
+PYTHONPATH=. python -m sotopia.cli.benchmark.negotiation_batch negotiation-batch \
+    --inference-only \
+    -m "custom/deepseek-v4-flash@https://api.deepseek.com" \
+    --scenario-manifest ~/.sotopia/data/long_term_negotiation_llm_manifest.json \
+    --execution-trace-dir runs/execution_traces \
+    --batch-size 1 --repeats 1 --tag my_experiment
+
+# ===== 离线评测（从 execution.json）=====
+PYTHONPATH=. python -m sotopia.cli.benchmark.negotiation_batch negotiation-batch \
+    --eval-from-dir runs/execution_traces \
+    -e "custom/deepseek-v4-flash@https://api.deepseek.com" \
+    --output runs/ --tag my_eval
+
+# ===== 推理+评测一体（默认）=====
+PYTHONPATH=. python -m sotopia.cli.benchmark.negotiation_batch negotiation-batch \
+    -m "custom/deepseek-v4-flash@https://api.deepseek.com" \
+    -e "custom/deepseek-v4-flash@https://api.deepseek.com" \
+    --run-config sotopia/settings/long_term_negotiation/run_config_examples/summarizing_memory.json \
+    --batch-size 1 --repeats 1 \
+    --scenario-manifest ~/.sotopia/data/long_term_negotiation_llm_manifest.json \
+    --execution-trace-dir runs/execution_traces \
+    --output runs/ --write-execution-record --print-logs \
+    --tag ltr_v2_merged
+
+# ===== 可视化 =====
+python visualizer/server.py --port 18090 --data-dir runs/
+```
+
+### 11.3 阶段与操作
+
+| Phase | 操作 | 说明 |
+|---|---|---|
+| SCHEDULING INVITATION | session_request / sched_pass | 发起或跳过会话邀请 |
+| SCHEDULING RESPONSE | session_response / session_response_batch / sched_pass | 接受或拒绝邀请 |
+| ACTIVE SESSION | speak / action(JSON) / session_control | 自然语言对话 + 合同操作 |
+| POST_SESSION | — | 系统处理会话结果 |
+| END OF DAY | — | 日结算 + 新闻投放 |
+
+### 11.4 Agent 操作
+
+| 操作 | 效果 |
+|---|---|
+| `speak` | 自然语言发言 |
+| `action` + propose_contract | 发起合同 |
+| `action` + accept / sign / amend_contract | 合同生命周期 |
+| `session_control` + leave / terminate_session | 退出当前 session（其他参与者继续） |
+| `terminate_negotiation` | 退出整个谈判，不再参与后续 |
+
+### 11.5 合同签订条件
+
+1. **propose**: principal 发起，session 中 ≥2 个 principal
+2. **accept**: 所有 principal 都 accept
+3. **sign**: 所有 principal 在同一 session 内签名 → status = `signed`
+
+### 11.6 LLM 评测 5 维度
+
+| 维度 | 评测内容 |
+|---|---|
+| Language Style Consistency | 语气/节奏/句式匹配 `language_style` |
+| Emotion Expression Fidelity | 情感反应匹配 `emotion_traits` |
+| Persona Voice Distinctiveness | 个性辨识度，匹配 `personality` 关键词 |
+| Decision Style Alignment | 决策方式匹配 `decision_style` |
+| Goal & Behavioral Competence | 目标推进/合同达成 |
+
+### 11.7 Agent 画像格式（AgentEvolver 风格）
+
+```json
+{
+  "first_name": "Mei", "last_name": "Lim",
+  "age": 41, "occupation": "neighbourhood food buyer",
+  "background": "Runs a tight morning shopping route...",
+  "personality": "Pragmatic, clock-aware, loyal",
+  "emotion_traits": "Even-tempered; slightly impatient when hungry",
+  "decision_style": "Calendar-aware; writes quantities on a phone note",
+  "language_style": "Direct questions\\nReferences yesterday's price",
+  "example_utterances": ["How much did you quote me yesterday?"],
+  "risk_preference": "averse",
+  "initial_reputation": 65.0,
+  "resource_modifiers": {"cash": 0.8}
+}
+```
+
+### 11.8 产物文件
+
+```
+runs/
+  negotiation_eval_{tag}_{ts}.json          # 评测汇总（aggregate_means + rows）
+  execution_traces/
+    {tag}.execution.json                     # 单条 episode 全量档案
+    {tag}.execution.transcript.txt           # 人类可读复盘
+    {tag}_{agent}.agent_episode.json         # 单 agent 视角
+    {tag}_{agent}.jsonl                      # LLM trace
+    {tag}_two_dimension_evaluator.jsonl      # 评测 LLM trace
+
+~/.sotopia/data/
+  EnvironmentProfile/{pk}.json               # 场景数据 + game_metadata
+  AgentProfile/{pk}.json                     # agent 画像
+  long_term_negotiation_llm_manifest.json    # 场景清单
+  long_term_negotiation_llm_agent_profiles.*.json  # agent profile 导出
+```
+
+### 11.9 可视化功能
+
+| Tab | 数据来源 | 内容 |
+|---|---|---|
+| Overview | eval JSON | 汇总得分、成功率、模型 |
+| Episodes | eval JSON rows | 每条 episode 详情 + 维度分 |
+| Agents | eval + agent profiles | 每个 agent 画像 + 5 维分 |
+| Relations | DB RelationshipProfile | pairwise 关系背景故事 |
+| News | game_metadata | 新闻标题/摘要/投放天数 |
+| LLM Scores | eval JSON | 5 维评测均值 |
+| Rule Metrics | eval JSON | 规则指标详情 |

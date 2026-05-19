@@ -318,23 +318,39 @@ def _build_role_addons_from_env_binding(
                 + "\nUse only these personal names in **speak** and in **action** JSON participant fields "
                 # "(same spelling as in the Environment message you see this turn)."
             )
+        profile_lines: list[str] = []
         try:
             ap1 = AgentProfile.get(agent_pk)
+            fn = str(getattr(ap1, "first_name", "") or "").strip()
+            ln = str(getattr(ap1, "last_name", "") or "").strip()
+            age = getattr(ap1, "age", None)
+            occ = str(getattr(ap1, "occupation", "") or "").strip()
+            pub = str(getattr(ap1, "public_info", "") or "").strip()
             pav = str(getattr(ap1, "personality_and_values", "") or "").strip()
-            marker = "[dialogue_voice"
-            if marker in pav:
-                i0 = pav.index(marker)
-                snippet = pav[i0 : i0 + 980].strip()
-                parts.append("Profile:\n" + snippet)
+            dm = str(getattr(ap1, "decision_making_style", "") or "").strip()
+
+            if fn or ln:
+                profile_lines.append(f"Name: {fn} {ln}".strip())
+            if age is not None:
+                profile_lines.append(f"Age: {age}")
+            if occ:
+                profile_lines.append(f"Occupation: {occ}")
+            if pub:
+                profile_lines.append(f"Background: {pub}")
+            if pav:
+                profile_lines.append(pav)
+            if dm:
+                profile_lines.append(f"Decision style: {dm}")
         except Exception:
             pass
         ap2 = _agent_profile_v2_for_agent(agent_pk)
         if ap2 is not None:
-            parts.append(
-                "Profile:\n"
+            profile_lines.append(
                 f"initial_reputation={getattr(ap2, 'initial_reputation', '')}; "
                 f"initial_resources={dict(getattr(ap2, 'initial_resources', {}) or {})}"
             )
+        if profile_lines:
+            parts.append("Profile:\n" + "\n".join(profile_lines))
         rels = _relationship_snippets_for_agent(agent_pk, in_episode)
         if rels:
             parts.append("Relationships related to you:\n- " + "\n- ".join(rels))
@@ -576,6 +592,7 @@ async def run_llm_negotiation_episode_evaluation(
         init_res = _initial_resources_for_roster_from_env(
             environment_profile_pk, roster, game_metadata=gm
         )
+        news_briefs = gm.get("predefined_news_briefs")
         env = LongTermNegotiationEnv(
             agents_map,
             params=params_run,
@@ -583,6 +600,7 @@ async def run_llm_negotiation_episode_evaluation(
             predefined_outcome_rule=predefined_rule,
             initial_resources=init_res,
             agent_psych_variables=psych_vars_from_synthesis or None,
+            predefined_news_briefs=news_briefs if isinstance(news_briefs, list) else None,
         )
 
         terminal = await env.run_episode_async(max_macro_steps=max_macro_steps)

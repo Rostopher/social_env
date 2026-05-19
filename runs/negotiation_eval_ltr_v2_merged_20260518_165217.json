@@ -1,0 +1,4121 @@
+{
+  "run_started_at": "2026-05-18 16:52:17",
+  "run_timestamp": "20260518_165217",
+  "tag": "ltr_v2_merged",
+  "agent_models": [
+    "custom/deepseek-v4-flash@https://api.deepseek.com"
+  ],
+  "evaluator_model": "custom/deepseek-v4-flash@https://api.deepseek.com",
+  "aggregate_means": {
+    "overall": {
+      "n_episodes": 5,
+      "terminal_success_rate": 0.0,
+      "rule_metrics_mean": {
+        "negotiation_final_state_day_closed": 3.4,
+        "negotiation_final_state_min_cash": 288.1,
+        "negotiation_final_state_n_snapshots": 3.4,
+        "negotiation_final_state_n_solvent": 3.4,
+        "negotiation_final_state_score": 0.257,
+        "negotiation_final_state_score_component_liquidity_preserved": 0.0,
+        "negotiation_final_state_score_component_predefined_rule": 0.0,
+        "negotiation_final_state_score_component_primary_contract": 0.05500000000000001,
+        "negotiation_final_state_score_component_scheduling_effectiveness": 0.04,
+        "negotiation_final_state_score_component_solvency": 0.162,
+        "negotiation_final_state_score_component_terminal_success": 0.0,
+        "negotiation_final_state_solvency_ratio": 1.0,
+        "negotiation_final_state_total_cash": 1192.5,
+        "negotiation_final_state_total_cash_delta": -139.5,
+        "negotiation_macro_steps_used": 114.2,
+        "negotiation_n_action_log": 31.6,
+        "negotiation_n_message_log": 97.4,
+        "negotiation_n_session_log": 4.8,
+        "negotiation_participant_mean_cash": 348.525,
+        "negotiation_participant_min_cash": 288.1,
+        "negotiation_predefined_rule_buyer_savings_per_unit": 0.0,
+        "negotiation_predefined_rule_buyer_savings_ratio": 0.0,
+        "negotiation_predefined_rule_contract_effective": 0.0,
+        "negotiation_predefined_rule_contract_value": 328400000.0,
+        "negotiation_predefined_rule_cost_price": 134.09763089083467,
+        "negotiation_predefined_rule_enabled": 1.0,
+        "negotiation_predefined_rule_individual_profit_firm_a": 0.0,
+        "negotiation_predefined_rule_individual_profit_firm_b": 0.0,
+        "negotiation_predefined_rule_individual_profit_firm_c": 0.0,
+        "negotiation_predefined_rule_individual_profit_firm_d": 0.0,
+        "negotiation_predefined_rule_news_signal": 0.16455216629999758,
+        "negotiation_predefined_rule_payout_mode_v2_buy_sell": 1.0,
+        "negotiation_predefined_rule_payout_mode_v2_cooperation": 1.0,
+        "negotiation_predefined_rule_realized_margin": 0.0,
+        "negotiation_predefined_rule_realized_price": 0.4,
+        "negotiation_predefined_rule_reference_price": 237.42612126973927,
+        "negotiation_predefined_rule_score": 0.0,
+        "negotiation_predefined_rule_seller_earnings_per_unit": 0.0,
+        "negotiation_predefined_rule_total_profit": 0.0,
+        "negotiation_primary_contract_phase": 0.8,
+        "negotiation_scheduling_effectiveness_factor": 1.0,
+        "negotiation_terminal_is_failure": 0.0,
+        "negotiation_terminal_is_max_steps_cap": 0.0,
+        "negotiation_terminal_is_success": 0.0,
+        "negotiation_terminal_is_timeout": 1.0,
+        "negotiation_visible_history_total_lines": 267.0
+      }
+    },
+    "by_model": {
+      "custom/deepseek-v4-flash@https://api.deepseek.com": {
+        "model_display": "deepseek-v4-flash",
+        "model_full": "custom/deepseek-v4-flash@https://api.deepseek.com",
+        "n_episodes": 5,
+        "terminal_success_rate": 0.0,
+        "rule_metrics_mean": {
+          "negotiation_final_state_day_closed": 3.4,
+          "negotiation_final_state_min_cash": 288.1,
+          "negotiation_final_state_n_snapshots": 3.4,
+          "negotiation_final_state_n_solvent": 3.4,
+          "negotiation_final_state_score": 0.257,
+          "negotiation_final_state_score_component_liquidity_preserved": 0.0,
+          "negotiation_final_state_score_component_predefined_rule": 0.0,
+          "negotiation_final_state_score_component_primary_contract": 0.05500000000000001,
+          "negotiation_final_state_score_component_scheduling_effectiveness": 0.04,
+          "negotiation_final_state_score_component_solvency": 0.162,
+          "negotiation_final_state_score_component_terminal_success": 0.0,
+          "negotiation_final_state_solvency_ratio": 1.0,
+          "negotiation_final_state_total_cash": 1192.5,
+          "negotiation_final_state_total_cash_delta": -139.5,
+          "negotiation_macro_steps_used": 114.2,
+          "negotiation_n_action_log": 31.6,
+          "negotiation_n_message_log": 97.4,
+          "negotiation_n_session_log": 4.8,
+          "negotiation_participant_mean_cash": 348.525,
+          "negotiation_participant_min_cash": 288.1,
+          "negotiation_predefined_rule_buyer_savings_per_unit": 0.0,
+          "negotiation_predefined_rule_buyer_savings_ratio": 0.0,
+          "negotiation_predefined_rule_contract_effective": 0.0,
+          "negotiation_predefined_rule_contract_value": 328400000.0,
+          "negotiation_predefined_rule_cost_price": 134.09763089083467,
+          "negotiation_predefined_rule_enabled": 1.0,
+          "negotiation_predefined_rule_individual_profit_firm_a": 0.0,
+          "negotiation_predefined_rule_individual_profit_firm_b": 0.0,
+          "negotiation_predefined_rule_individual_profit_firm_c": 0.0,
+          "negotiation_predefined_rule_individual_profit_firm_d": 0.0,
+          "negotiation_predefined_rule_news_signal": 0.16455216629999758,
+          "negotiation_predefined_rule_payout_mode_v2_buy_sell": 1.0,
+          "negotiation_predefined_rule_payout_mode_v2_cooperation": 1.0,
+          "negotiation_predefined_rule_realized_margin": 0.0,
+          "negotiation_predefined_rule_realized_price": 0.4,
+          "negotiation_predefined_rule_reference_price": 237.42612126973927,
+          "negotiation_predefined_rule_score": 0.0,
+          "negotiation_predefined_rule_seller_earnings_per_unit": 0.0,
+          "negotiation_predefined_rule_total_profit": 0.0,
+          "negotiation_primary_contract_phase": 0.8,
+          "negotiation_scheduling_effectiveness_factor": 1.0,
+          "negotiation_terminal_is_failure": 0.0,
+          "negotiation_terminal_is_max_steps_cap": 0.0,
+          "negotiation_terminal_is_success": 0.0,
+          "negotiation_terminal_is_timeout": 1.0,
+          "negotiation_visible_history_total_lines": 267.0
+        }
+      }
+    }
+  },
+  "rows": [
+    {
+      "experiment_tag": "ltr_v2_merged_07e2aa974d49_0",
+      "seq": 0,
+      "agent_model": "custom/deepseek-v4-flash@https://api.deepseek.com",
+      "evaluator_model": "custom/deepseek-v4-flash@https://api.deepseek.com",
+      "quartet": false,
+      "num_participants": 3,
+      "terminal": "timeout",
+      "rule_metrics": {
+        "negotiation_terminal_is_success": 0.0,
+        "negotiation_terminal_is_timeout": 1.0,
+        "negotiation_terminal_is_failure": 0.0,
+        "negotiation_terminal_is_max_steps_cap": 0.0,
+        "negotiation_macro_steps_used": 90.0,
+        "negotiation_n_session_log": 4.0,
+        "negotiation_n_action_log": 23.0,
+        "negotiation_n_message_log": 76.0,
+        "negotiation_visible_history_total_lines": 182.0,
+        "negotiation_primary_contract_phase": 1.0,
+        "negotiation_participant_mean_cash": 327.8333333333333,
+        "negotiation_participant_min_cash": 306.0,
+        "negotiation_final_state_n_snapshots": 3.0,
+        "negotiation_final_state_day_closed": 3.0,
+        "negotiation_final_state_total_cash": 983.5,
+        "negotiation_final_state_total_cash_delta": -196.5,
+        "negotiation_final_state_min_cash": 306.0,
+        "negotiation_final_state_n_solvent": 3.0,
+        "negotiation_final_state_solvency_ratio": 1.0,
+        "negotiation_scheduling_effectiveness_factor": 1.0,
+        "negotiation_predefined_rule_enabled": 1.0,
+        "negotiation_predefined_rule_payout_mode_v2_cooperation": 1.0,
+        "negotiation_predefined_rule_contract_value": 299000000.0,
+        "negotiation_predefined_rule_news_signal": 0.1921993050936629,
+        "negotiation_predefined_rule_contract_effective": 0.0,
+        "negotiation_predefined_rule_realized_margin": 0.0,
+        "negotiation_predefined_rule_total_profit": 0.0,
+        "negotiation_predefined_rule_individual_profit_firm_a": 0.0,
+        "negotiation_predefined_rule_individual_profit_firm_b": 0.0,
+        "negotiation_predefined_rule_individual_profit_firm_c": 0.0,
+        "negotiation_predefined_rule_score": 0.0,
+        "negotiation_final_state_score": 0.2125,
+        "negotiation_final_state_score_component_terminal_success": 0.0,
+        "negotiation_final_state_score_component_primary_contract": 0.0625,
+        "negotiation_final_state_score_component_solvency": 0.15,
+        "negotiation_final_state_score_component_liquidity_preserved": 0.0,
+        "negotiation_final_state_score_component_predefined_rule": 0.0,
+        "negotiation_final_state_score_component_scheduling_effectiveness": 0.0
+      },
+      "rule_evaluation_state": {
+        "state_snapshot_for_rule_metrics": {
+          "label": "after_terminal",
+          "day_closed": 3,
+          "terminal": "timeout",
+          "macro_steps": 90,
+          "agent_resources": {
+            "firm_a": {
+              "cash": 365.5,
+              "asset": 0.0,
+              "liability": 0.0,
+              "daily_fixed_cost": 95.0,
+              "short_term_debt_due": 176.0
+            },
+            "firm_b": {
+              "cash": 312.0,
+              "asset": 1.0,
+              "liability": 0.0,
+              "daily_fixed_cost": 110.0,
+              "short_term_debt_due": 162.5
+            },
+            "firm_c": {
+              "cash": 306.0,
+              "asset": 0.0,
+              "liability": 0.0,
+              "daily_fixed_cost": 100.0,
+              "short_term_debt_due": 240.0
+            }
+          },
+          "day": 3,
+          "slot": 1
+        },
+        "n_state_snapshots": 3,
+        "system_state_agent_resources_end": {
+          "firm_a": {
+            "cash": 365.5,
+            "asset": 0.0,
+            "liability": 0.0,
+            "daily_fixed_cost": 95.0,
+            "short_term_debt_due": 176.0
+          },
+          "firm_b": {
+            "cash": 312.0,
+            "asset": 1.0,
+            "liability": 0.0,
+            "daily_fixed_cost": 110.0,
+            "short_term_debt_due": 162.5
+          },
+          "firm_c": {
+            "cash": 306.0,
+            "asset": 0.0,
+            "liability": 0.0,
+            "daily_fixed_cost": 100.0,
+            "short_term_debt_due": 240.0
+          }
+        },
+        "primary_contract_id": "5502d4d835e343",
+        "contracts": {
+          "5502d4d835e343": {
+            "contract_id": "5502d4d835e343",
+            "parent_id": null,
+            "status": "proposed",
+            "terms": {
+              "price_per_kilo": 5,
+              "minimum_quantity": 0,
+              "delivery": "same-day",
+              "free_sample_kilos": 5,
+              "_cash_firm_a_snapshot": 365.5
+            },
+            "created_by": "firm_c",
+            "created_at": {
+              "day": 1,
+              "slot_id": 1,
+              "session_id": "11682acf36e0",
+              "turn_id": 11
+            },
+            "parties": [
+              "firm_a",
+              "firm_c"
+            ],
+            "acceptances": {
+              "firm_a": null,
+              "firm_c": null
+            },
+            "visibility": [
+              "firm_a",
+              "firm_b",
+              "firm_c"
+            ],
+            "signatures": {},
+            "financing": {
+              "required": 0,
+              "status": "not_required",
+              "actor": null
+            },
+            "regulatory": {
+              "required": 0,
+              "status": "not_required",
+              "actor": null
+            },
+            "history_tail": [
+              {
+                "event": "contract.propose",
+                "day": 1,
+                "slot_id": 1,
+                "session_id": "11682acf36e0",
+                "turn_id": 11,
+                "agent": "firm_c",
+                "detail": {
+                  "contract_id": "5502d4d835e343"
+                }
+              }
+            ],
+            "created_day": 1,
+            "created_slot": 1
+          },
+          "67e35d0032a34a": {
+            "contract_id": "67e35d0032a34a",
+            "parent_id": null,
+            "status": "proposed",
+            "terms": {
+              "price_per_kilo": 4.9,
+              "minimum_quantity": 0,
+              "delivery": "same-day",
+              "free_sample_kilos": 5,
+              "_cash_firm_a_snapshot": 365.5
+            },
+            "created_by": "firm_b",
+            "created_at": {
+              "day": 1,
+              "slot_id": 1,
+              "session_id": "11682acf36e0",
+              "turn_id": 16
+            },
+            "parties": [
+              "firm_a",
+              "firm_b"
+            ],
+            "acceptances": {
+              "firm_a": null,
+              "firm_b": null
+            },
+            "visibility": [
+              "firm_a",
+              "firm_b",
+              "firm_c"
+            ],
+            "signatures": {},
+            "financing": {
+              "required": 0,
+              "status": "not_required",
+              "actor": null
+            },
+            "regulatory": {
+              "required": 0,
+              "status": "not_required",
+              "actor": null
+            },
+            "history_tail": [
+              {
+                "event": "contract.propose",
+                "day": 1,
+                "slot_id": 1,
+                "session_id": "11682acf36e0",
+                "turn_id": 16,
+                "agent": "firm_b",
+                "detail": {
+                  "contract_id": "67e35d0032a34a"
+                }
+              }
+            ],
+            "created_day": 1,
+            "created_slot": 1
+          },
+          "fb27b0ad7b2340": {
+            "contract_id": "fb27b0ad7b2340",
+            "parent_id": null,
+            "status": "proposed",
+            "terms": {
+              "price_per_kilo": 4.8,
+              "minimum_quantity": 0,
+              "delivery": "same-day",
+              "free_sample_kilos": 5,
+              "_cash_firm_a_snapshot": 365.5
+            },
+            "created_by": "firm_c",
+            "created_at": {
+              "day": 1,
+              "slot_id": 1,
+              "session_id": "11682acf36e0",
+              "turn_id": 17
+            },
+            "parties": [
+              "firm_a",
+              "firm_c"
+            ],
+            "acceptances": {
+              "firm_a": null,
+              "firm_c": null
+            },
+            "visibility": [
+              "firm_a",
+              "firm_b",
+              "firm_c"
+            ],
+            "signatures": {},
+            "financing": {
+              "required": 0,
+              "status": "not_required",
+              "actor": null
+            },
+            "regulatory": {
+              "required": 0,
+              "status": "not_required",
+              "actor": null
+            },
+            "history_tail": [
+              {
+                "event": "contract.propose",
+                "day": 1,
+                "slot_id": 1,
+                "session_id": "11682acf36e0",
+                "turn_id": 17,
+                "agent": "firm_c",
+                "detail": {
+                  "contract_id": "fb27b0ad7b2340"
+                }
+              }
+            ],
+            "created_day": 1,
+            "created_slot": 1
+          },
+          "75d3977545254c": {
+            "contract_id": "75d3977545254c",
+            "parent_id": null,
+            "status": "proposed",
+            "terms": {
+              "price_per_kilo": 4.8,
+              "minimum_quantity": 0,
+              "delivery": "same-day",
+              "free_sample_kilos": 5,
+              "_cash_firm_a_snapshot": 365.5
+            },
+            "created_by": "firm_b",
+            "created_at": {
+              "day": 1,
+              "slot_id": 1,
+              "session_id": "11682acf36e0",
+              "turn_id": 19
+            },
+            "parties": [
+              "firm_a",
+              "firm_b"
+            ],
+            "acceptances": {
+              "firm_a": null,
+              "firm_b": null
+            },
+            "visibility": [
+              "firm_a",
+              "firm_b",
+              "firm_c"
+            ],
+            "signatures": {},
+            "financing": {
+              "required": 0,
+              "status": "not_required",
+              "actor": null
+            },
+            "regulatory": {
+              "required": 0,
+              "status": "not_required",
+              "actor": null
+            },
+            "history_tail": [
+              {
+                "event": "contract.propose",
+                "day": 1,
+                "slot_id": 1,
+                "session_id": "11682acf36e0",
+                "turn_id": 19,
+                "agent": "firm_b",
+                "detail": {
+                  "contract_id": "75d3977545254c"
+                }
+              }
+            ],
+            "created_day": 1,
+            "created_slot": 1
+          },
+          "4349864d84e347": {
+            "contract_id": "4349864d84e347",
+            "parent_id": null,
+            "status": "proposed",
+            "terms": {
+              "price_per_kilo": 4.8,
+              "minimum_quantity": 5,
+              "delivery": "same-day",
+              "free_sample_kilos": 5,
+              "_cash_firm_a_snapshot": 365.5
+            },
+            "created_by": "firm_b",
+            "created_at": {
+              "day": 2,
+              "slot_id": 1,
+              "session_id": "cef8169f77f3",
+              "turn_id": 42
+            },
+            "parties": [
+              "firm_a",
+              "firm_b"
+            ],
+            "acceptances": {
+              "firm_a": null,
+              "firm_b": null
+            },
+            "visibility": [
+              "firm_a",
+              "firm_b"
+            ],
+            "signatures": {},
+            "financing": {
+              "required": 0,
+              "status": "not_required",
+              "actor": null
+            },
+            "regulatory": {
+              "required": 0,
+              "status": "not_required",
+              "actor": null
+            },
+            "history_tail": [
+              {
+                "event": "contract.propose",
+                "day": 2,
+                "slot_id": 1,
+                "session_id": "cef8169f77f3",
+                "turn_id": 42,
+                "agent": "firm_b",
+                "detail": {
+                  "contract_id": "4349864d84e347"
+                }
+              }
+            ],
+            "created_day": 2,
+            "created_slot": 1
+          }
+        },
+        "controller_terminal": "timeout",
+        "predefined_outcome_rule_used": {
+          "version": "v2",
+          "contract_type": "cooperation",
+          "payout_mode": "predetermined",
+          "contract_name": "predefined_ltr_llm_ltr_v2_merged_D2_firms3_businesscoopetition_i0_main_contract",
+          "deterministic_seed": 3379562964,
+          "contract_value": 299000000.0,
+          "predetermined_payouts": {
+            "firm_a": 2576495.0761189247,
+            "firm_b": 3546316.801312555,
+            "firm_c": 2996434.4098510635
+          },
+          "profit_margin_bounds": [
+            -0.25,
+            0.35
+          ],
+          "margin_formula": {
+            "base_margin": 0.10170599953964755,
+            "news_weight": 0.55,
+            "execution_weight": 0.45
+          },
+          "news_signal": 0.1921993050936629,
+          "score_weights": {
+            "terminal_success": 0.25,
+            "primary_contract": 0.25,
+            "solvency": 0.15,
+            "liquidity_preserved": 0.1,
+            "predefined_rule": 0.25
+          },
+          "notes": "V2 cooperation: payouts predetermined at synthesis time."
+        }
+      },
+      "environment_profile_pk": "c730d99a-9e75-4091-bc20-7098b592d95e",
+      "scenario_codename": "ltr_llm_ltr_v2_merged_D2_firms3_businesscoopetition_i0",
+      "negotiation_run_config": {
+        "negotiation_agent": "negotiation_social_llm",
+        "memory": {
+          "backend": "summarizing",
+          "max_recent_chars": 12000,
+          "summary_model": "$env",
+          "preserve_tail_lines": 6,
+          "memory_max": 40,
+          "memory_inject_lines": 8
+        }
+      }
+    },
+    {
+      "experiment_tag": "ltr_v2_merged_07e2aa974d49_1",
+      "seq": 1,
+      "agent_model": "custom/deepseek-v4-flash@https://api.deepseek.com",
+      "evaluator_model": "custom/deepseek-v4-flash@https://api.deepseek.com",
+      "quartet": false,
+      "num_participants": 3,
+      "terminal": "timeout",
+      "rule_metrics": {
+        "negotiation_terminal_is_success": 0.0,
+        "negotiation_terminal_is_timeout": 1.0,
+        "negotiation_terminal_is_failure": 0.0,
+        "negotiation_terminal_is_max_steps_cap": 0.0,
+        "negotiation_macro_steps_used": 159.0,
+        "negotiation_n_session_log": 6.0,
+        "negotiation_n_action_log": 39.0,
+        "negotiation_n_message_log": 138.0,
+        "negotiation_visible_history_total_lines": 391.0,
+        "negotiation_primary_contract_phase": 2.0,
+        "negotiation_participant_mean_cash": 328.8333333333333,
+        "negotiation_participant_min_cash": 270.0,
+        "negotiation_final_state_n_snapshots": 4.0,
+        "negotiation_final_state_day_closed": 4.0,
+        "negotiation_final_state_total_cash": 986.5,
+        "negotiation_final_state_total_cash_delta": -193.5,
+        "negotiation_final_state_min_cash": 270.0,
+        "negotiation_final_state_n_solvent": 3.0,
+        "negotiation_final_state_solvency_ratio": 1.0,
+        "negotiation_scheduling_effectiveness_factor": 1.0,
+        "negotiation_predefined_rule_enabled": 1.0,
+        "negotiation_predefined_rule_payout_mode_v2_buy_sell": 1.0,
+        "negotiation_predefined_rule_contract_value": 283000000.0,
+        "negotiation_predefined_rule_reference_price": 251.37855526532744,
+        "negotiation_predefined_rule_cost_price": 141.351603537585,
+        "negotiation_predefined_rule_realized_price": 0.0,
+        "negotiation_predefined_rule_contract_effective": 0.0,
+        "negotiation_predefined_rule_realized_margin": 0.0,
+        "negotiation_predefined_rule_news_signal": 0.24448842524093922,
+        "negotiation_predefined_rule_total_profit": 0.0,
+        "negotiation_predefined_rule_buyer_savings_per_unit": 0.0,
+        "negotiation_predefined_rule_seller_earnings_per_unit": 0.0,
+        "negotiation_predefined_rule_buyer_savings_ratio": 0.0,
+        "negotiation_predefined_rule_individual_profit_firm_a": 0.0,
+        "negotiation_predefined_rule_individual_profit_firm_b": 0.0,
+        "negotiation_predefined_rule_individual_profit_firm_c": 0.0,
+        "negotiation_predefined_rule_score": 0.0,
+        "negotiation_final_state_score": 0.28,
+        "negotiation_final_state_score_component_terminal_success": 0.0,
+        "negotiation_final_state_score_component_primary_contract": 0.1,
+        "negotiation_final_state_score_component_solvency": 0.18,
+        "negotiation_final_state_score_component_liquidity_preserved": 0.0,
+        "negotiation_final_state_score_component_predefined_rule": 0.0,
+        "negotiation_final_state_score_component_scheduling_effectiveness": 0.0
+      },
+      "rule_evaluation_state": {
+        "state_snapshot_for_rule_metrics": {
+          "label": "after_terminal",
+          "day_closed": 4,
+          "terminal": "timeout",
+          "macro_steps": 159,
+          "agent_resources": {
+            "firm_a": {
+              "cash": 365.5,
+              "asset": 0.0,
+              "liability": 0.0,
+              "daily_fixed_cost": 95.0,
+              "short_term_debt_due": 184.0
+            },
+            "firm_b": {
+              "cash": 351.0,
+              "asset": 1.0,
+              "liability": 0.0,
+              "daily_fixed_cost": 110.0,
+              "short_term_debt_due": 156.0
+            },
+            "firm_c": {
+              "cash": 270.0,
+              "asset": 0.0,
+              "liability": 0.0,
+              "daily_fixed_cost": 100.0,
+              "short_term_debt_due": 260.0
+            }
+          },
+          "day": 4,
+          "slot": 1
+        },
+        "n_state_snapshots": 4,
+        "system_state_agent_resources_end": {
+          "firm_a": {
+            "cash": 365.5,
+            "asset": 0.0,
+            "liability": 0.0,
+            "daily_fixed_cost": 95.0,
+            "short_term_debt_due": 184.0
+          },
+          "firm_b": {
+            "cash": 351.0,
+            "asset": 1.0,
+            "liability": 0.0,
+            "daily_fixed_cost": 110.0,
+            "short_term_debt_due": 156.0
+          },
+          "firm_c": {
+            "cash": 270.0,
+            "asset": 0.0,
+            "liability": 0.0,
+            "daily_fixed_cost": 100.0,
+            "short_term_debt_due": 260.0
+          }
+        },
+        "primary_contract_id": "31e68153e1f747",
+        "contracts": {
+          "972b996a67924e": {
+            "contract_id": "972b996a67924e",
+            "parent_id": null,
+            "status": "superseded",
+            "terms": {
+              "price_per_portion": 1.85,
+              "portions": 200,
+              "delivery": "within 1 hour",
+              "payment": "cash",
+              "_cash_firm_a_snapshot": 365.5
+            },
+            "created_by": "firm_c",
+            "created_at": {
+              "day": 1,
+              "slot_id": 1,
+              "session_id": "0c56aa552eef",
+              "turn_id": 5
+            },
+            "parties": [
+              "firm_a",
+              "firm_c"
+            ],
+            "acceptances": {
+              "firm_a": true,
+              "firm_c": null
+            },
+            "visibility": [
+              "firm_a",
+              "firm_b",
+              "firm_c"
+            ],
+            "signatures": {},
+            "financing": {
+              "required": 0,
+              "status": "not_required",
+              "actor": null
+            },
+            "regulatory": {
+              "required": 0,
+              "status": "not_required",
+              "actor": null
+            },
+            "history_tail": [
+              {
+                "event": "contract.propose",
+                "day": 1,
+                "slot_id": 1,
+                "session_id": "0c56aa552eef",
+                "turn_id": 5,
+                "agent": "firm_c",
+                "detail": {
+                  "contract_id": "972b996a67924e"
+                }
+              },
+              {
+                "event": "contract.accept",
+                "day": 1,
+                "slot_id": 1,
+                "session_id": "0c56aa552eef",
+                "turn_id": 6,
+                "agent": "firm_a",
+                "detail": {
+                  "contract_id": "972b996a67924e"
+                }
+              },
+              {
+                "event": "contract.superseded",
+                "day": 1,
+                "slot_id": 2,
+                "session_id": "d893f989b1c4",
+                "turn_id": 41,
+                "agent": "firm_a",
+                "detail": {
+                  "child_contract_id": "83349de0b0cb44"
+                }
+              }
+            ],
+            "created_day": 1,
+            "created_slot": 1
+          },
+          "a5248a6de5d841": {
+            "contract_id": "a5248a6de5d841",
+            "parent_id": null,
+            "status": "proposed",
+            "terms": {
+              "price_per_portion": 2.2,
+              "portions": 200,
+              "delivery": "by 10:30",
+              "payment": "cash",
+              "_cash_firm_a_snapshot": 365.5
+            },
+            "created_by": "firm_a",
+            "created_at": {
+              "day": 1,
+              "slot_id": 1,
+              "session_id": "0c56aa552eef",
+              "turn_id": 31
+            },
+            "parties": [
+              "firm_a",
+              "firm_b"
+            ],
+            "acceptances": {
+              "firm_a": null,
+              "firm_b": null
+            },
+            "visibility": [
+              "firm_a",
+              "firm_b"
+            ],
+            "signatures": {},
+            "financing": {
+              "required": 0,
+              "status": "not_required",
+              "actor": null
+            },
+            "regulatory": {
+              "required": 0,
+              "status": "not_required",
+              "actor": null
+            },
+            "history_tail": [
+              {
+                "event": "contract.propose",
+                "day": 1,
+                "slot_id": 1,
+                "session_id": "0c56aa552eef",
+                "turn_id": 31,
+                "agent": "firm_a",
+                "detail": {
+                  "contract_id": "a5248a6de5d841"
+                }
+              }
+            ],
+            "created_day": 1,
+            "created_slot": 1
+          },
+          "83349de0b0cb44": {
+            "contract_id": "83349de0b0cb44",
+            "parent_id": "972b996a67924e",
+            "status": "superseded",
+            "terms": {
+              "price_per_portion": 2.2,
+              "portions": 100,
+              "delivery": "by 10:30",
+              "payment": "cash",
+              "_cash_firm_a_snapshot": 365.5
+            },
+            "created_by": "firm_a",
+            "created_at": {
+              "day": 1,
+              "slot_id": 2,
+              "session_id": "d893f989b1c4",
+              "turn_id": 41
+            },
+            "parties": [
+              "firm_a",
+              "firm_c"
+            ],
+            "acceptances": {
+              "firm_a": null,
+              "firm_c": true
+            },
+            "visibility": [
+              "firm_a",
+              "firm_b",
+              "firm_c"
+            ],
+            "signatures": {},
+            "financing": {
+              "required": 0,
+              "status": "not_required",
+              "actor": null
+            },
+            "regulatory": {
+              "required": 0,
+              "status": "not_required",
+              "actor": null
+            },
+            "history_tail": [
+              {
+                "event": "contract.amend",
+                "day": 1,
+                "slot_id": 2,
+                "session_id": "d893f989b1c4",
+                "turn_id": 41,
+                "agent": "firm_a",
+                "detail": {
+                  "parent_contract_id": "972b996a67924e"
+                }
+              },
+              {
+                "event": "contract.accept",
+                "day": 2,
+                "slot_id": 1,
+                "session_id": "8e3d360ca826",
+                "turn_id": 72,
+                "agent": "firm_c",
+                "detail": {
+                  "contract_id": "83349de0b0cb44"
+                }
+              },
+              {
+                "event": "contract.superseded",
+                "day": 2,
+                "slot_id": 1,
+                "session_id": "8e3d360ca826",
+                "turn_id": 95,
+                "agent": "firm_b",
+                "detail": {
+                  "child_contract_id": "31e68153e1f747"
+                }
+              }
+            ],
+            "created_day": 1,
+            "created_slot": 2
+          },
+          "10a1c4f2121845": {
+            "contract_id": "10a1c4f2121845",
+            "parent_id": null,
+            "status": "proposed",
+            "terms": {
+              "price_per_portion": 1.85,
+              "portions": 100,
+              "delivery": "immediate",
+              "payment": "cash",
+              "_cash_firm_a_snapshot": 365.5
+            },
+            "created_by": "firm_c",
+            "created_at": {
+              "day": 2,
+              "slot_id": 1,
+              "session_id": "8e3d360ca826",
+              "turn_id": 66
+            },
+            "parties": [
+              "firm_a",
+              "firm_c"
+            ],
+            "acceptances": {
+              "firm_a": null,
+              "firm_c": null
+            },
+            "visibility": [
+              "firm_a",
+              "firm_b",
+              "firm_c"
+            ],
+            "signatures": {},
+            "financing": {
+              "required": 0,
+              "status": "not_required",
+              "actor": null
+            },
+            "regulatory": {
+              "required": 0,
+              "status": "not_required",
+              "actor": null
+            },
+            "history_tail": [
+              {
+                "event": "contract.propose",
+                "day": 2,
+                "slot_id": 1,
+                "session_id": "8e3d360ca826",
+                "turn_id": 66,
+                "agent": "firm_c",
+                "detail": {
+                  "contract_id": "10a1c4f2121845"
+                }
+              }
+            ],
+            "created_day": 2,
+            "created_slot": 1
+          },
+          "3ba4ac6b99624d": {
+            "contract_id": "3ba4ac6b99624d",
+            "parent_id": null,
+            "status": "proposed",
+            "terms": {
+              "price_per_portion": 1.85,
+              "portions": 50,
+              "delivery": "immediate",
+              "payment": "cash",
+              "_cash_firm_a_snapshot": 365.5
+            },
+            "created_by": "firm_a",
+            "created_at": {
+              "day": 2,
+              "slot_id": 1,
+              "session_id": "8e3d360ca826",
+              "turn_id": 70
+            },
+            "parties": [
+              "firm_a",
+              "firm_c"
+            ],
+            "acceptances": {
+              "firm_a": null,
+              "firm_c": null
+            },
+            "visibility": [
+              "firm_a",
+              "firm_b",
+              "firm_c"
+            ],
+            "signatures": {},
+            "financing": {
+              "required": 0,
+              "status": "not_required",
+              "actor": null
+            },
+            "regulatory": {
+              "required": 0,
+              "status": "not_required",
+              "actor": null
+            },
+            "history_tail": [
+              {
+                "event": "contract.propose",
+                "day": 2,
+                "slot_id": 1,
+                "session_id": "8e3d360ca826",
+                "turn_id": 70,
+                "agent": "firm_a",
+                "detail": {
+                  "contract_id": "3ba4ac6b99624d"
+                }
+              }
+            ],
+            "created_day": 2,
+            "created_slot": 1
+          },
+          "fb22e5a39b0e43": {
+            "contract_id": "fb22e5a39b0e43",
+            "parent_id": null,
+            "status": "proposed",
+            "terms": {
+              "price_per_portion": 1.85,
+              "portions": 50,
+              "delivery": "immediate",
+              "payment": "cash",
+              "_cash_firm_a_snapshot": 365.5
+            },
+            "created_by": "firm_c",
+            "created_at": {
+              "day": 2,
+              "slot_id": 1,
+              "session_id": "8e3d360ca826",
+              "turn_id": 81
+            },
+            "parties": [
+              "firm_a",
+              "firm_c"
+            ],
+            "acceptances": {
+              "firm_a": null,
+              "firm_c": null
+            },
+            "visibility": [
+              "firm_a",
+              "firm_b",
+              "firm_c"
+            ],
+            "signatures": {},
+            "financing": {
+              "required": 0,
+              "status": "not_required",
+              "actor": null
+            },
+            "regulatory": {
+              "required": 0,
+              "status": "not_required",
+              "actor": null
+            },
+            "history_tail": [
+              {
+                "event": "contract.propose",
+                "day": 2,
+                "slot_id": 1,
+                "session_id": "8e3d360ca826",
+                "turn_id": 81,
+                "agent": "firm_c",
+                "detail": {
+                  "contract_id": "fb22e5a39b0e43"
+                }
+              }
+            ],
+            "created_day": 2,
+            "created_slot": 1
+          },
+          "b94cb9aa95e544": {
+            "contract_id": "b94cb9aa95e544",
+            "parent_id": null,
+            "status": "proposed",
+            "terms": {
+              "price_per_portion": 1.8,
+              "portions": 100,
+              "delivery": "immediate",
+              "payment": "cash",
+              "_cash_firm_a_snapshot": 365.5
+            },
+            "created_by": "firm_c",
+            "created_at": {
+              "day": 2,
+              "slot_id": 1,
+              "session_id": "8e3d360ca826",
+              "turn_id": 87
+            },
+            "parties": [
+              "firm_a",
+              "firm_c"
+            ],
+            "acceptances": {
+              "firm_a": null,
+              "firm_c": null
+            },
+            "visibility": [
+              "firm_a",
+              "firm_b",
+              "firm_c"
+            ],
+            "signatures": {},
+            "financing": {
+              "required": 0,
+              "status": "not_required",
+              "actor": null
+            },
+            "regulatory": {
+              "required": 0,
+              "status": "not_required",
+              "actor": null
+            },
+            "history_tail": [
+              {
+                "event": "contract.propose",
+                "day": 2,
+                "slot_id": 1,
+                "session_id": "8e3d360ca826",
+                "turn_id": 87,
+                "agent": "firm_c",
+                "detail": {
+                  "contract_id": "b94cb9aa95e544"
+                }
+              }
+            ],
+            "created_day": 2,
+            "created_slot": 1
+          },
+          "0998620544574e": {
+            "contract_id": "0998620544574e",
+            "parent_id": null,
+            "status": "proposed",
+            "terms": {
+              "price_per_portion": 1.75,
+              "portions": 100,
+              "delivery": "immediate",
+              "payment": "cash",
+              "_cash_firm_a_snapshot": 365.5
+            },
+            "created_by": "firm_c",
+            "created_at": {
+              "day": 2,
+              "slot_id": 1,
+              "session_id": "8e3d360ca826",
+              "turn_id": 93
+            },
+            "parties": [
+              "firm_a",
+              "firm_c"
+            ],
+            "acceptances": {
+              "firm_a": null,
+              "firm_c": null
+            },
+            "visibility": [
+              "firm_a",
+              "firm_b",
+              "firm_c"
+            ],
+            "signatures": {},
+            "financing": {
+              "required": 0,
+              "status": "not_required",
+              "actor": null
+            },
+            "regulatory": {
+              "required": 0,
+              "status": "not_required",
+              "actor": null
+            },
+            "history_tail": [
+              {
+                "event": "contract.propose",
+                "day": 2,
+                "slot_id": 1,
+                "session_id": "8e3d360ca826",
+                "turn_id": 93,
+                "agent": "firm_c",
+                "detail": {
+                  "contract_id": "0998620544574e"
+                }
+              }
+            ],
+            "created_day": 2,
+            "created_slot": 1
+          },
+          "31e68153e1f747": {
+            "contract_id": "31e68153e1f747",
+            "parent_id": "83349de0b0cb44",
+            "status": "amended",
+            "terms": {
+              "price_per_portion": 2.2,
+              "portions": 50,
+              "delivery": "by 10:30",
+              "payment": "cash",
+              "_cash_firm_a_snapshot": 365.5
+            },
+            "created_by": "firm_b",
+            "created_at": {
+              "day": 2,
+              "slot_id": 1,
+              "session_id": "8e3d360ca826",
+              "turn_id": 95
+            },
+            "parties": [
+              "firm_a",
+              "firm_c"
+            ],
+            "acceptances": {
+              "firm_a": null,
+              "firm_c": true
+            },
+            "visibility": [
+              "firm_a",
+              "firm_b",
+              "firm_c"
+            ],
+            "signatures": {},
+            "financing": {
+              "required": 0,
+              "status": "not_required",
+              "actor": null
+            },
+            "regulatory": {
+              "required": 0,
+              "status": "not_required",
+              "actor": null
+            },
+            "history_tail": [
+              {
+                "event": "contract.amend",
+                "day": 2,
+                "slot_id": 1,
+                "session_id": "8e3d360ca826",
+                "turn_id": 95,
+                "agent": "firm_b",
+                "detail": {
+                  "parent_contract_id": "83349de0b0cb44"
+                }
+              },
+              {
+                "event": "contract.accept",
+                "day": 2,
+                "slot_id": 2,
+                "session_id": "ba20dbe39656",
+                "turn_id": 101,
+                "agent": "firm_c",
+                "detail": {
+                  "contract_id": "31e68153e1f747"
+                }
+              }
+            ],
+            "created_day": 2,
+            "created_slot": 1
+          },
+          "36b2131f75df48": {
+            "contract_id": "36b2131f75df48",
+            "parent_id": null,
+            "status": "proposed",
+            "terms": {
+              "price_per_portion": 1.75,
+              "portions": 50,
+              "delivery": "immediate",
+              "payment": "cash",
+              "_cash_firm_a_snapshot": 365.5
+            },
+            "created_by": "firm_a",
+            "created_at": {
+              "day": 2,
+              "slot_id": 2,
+              "session_id": "ba20dbe39656",
+              "turn_id": 99
+            },
+            "parties": [
+              "firm_a",
+              "firm_c"
+            ],
+            "acceptances": {
+              "firm_a": null,
+              "firm_c": null
+            },
+            "visibility": [
+              "firm_a",
+              "firm_b",
+              "firm_c"
+            ],
+            "signatures": {},
+            "financing": {
+              "required": 0,
+              "status": "not_required",
+              "actor": null
+            },
+            "regulatory": {
+              "required": 0,
+              "status": "not_required",
+              "actor": null
+            },
+            "history_tail": [
+              {
+                "event": "contract.propose",
+                "day": 2,
+                "slot_id": 2,
+                "session_id": "ba20dbe39656",
+                "turn_id": 99,
+                "agent": "firm_a",
+                "detail": {
+                  "contract_id": "36b2131f75df48"
+                }
+              }
+            ],
+            "created_day": 2,
+            "created_slot": 2
+          },
+          "b2e79fa2c08248": {
+            "contract_id": "b2e79fa2c08248",
+            "parent_id": null,
+            "status": "proposed",
+            "terms": {
+              "price_per_portion": 1.7,
+              "portions": 50,
+              "delivery": "immediate",
+              "payment": "cash",
+              "_cash_firm_a_snapshot": 365.5
+            },
+            "created_by": "firm_c",
+            "created_at": {
+              "day": 2,
+              "slot_id": 2,
+              "session_id": "ba20dbe39656",
+              "turn_id": 104
+            },
+            "parties": [
+              "firm_a",
+              "firm_c"
+            ],
+            "acceptances": {
+              "firm_a": null,
+              "firm_c": null
+            },
+            "visibility": [
+              "firm_a",
+              "firm_b",
+              "firm_c"
+            ],
+            "signatures": {},
+            "financing": {
+              "required": 0,
+              "status": "not_required",
+              "actor": null
+            },
+            "regulatory": {
+              "required": 0,
+              "status": "not_required",
+              "actor": null
+            },
+            "history_tail": [
+              {
+                "event": "contract.propose",
+                "day": 2,
+                "slot_id": 2,
+                "session_id": "ba20dbe39656",
+                "turn_id": 104,
+                "agent": "firm_c",
+                "detail": {
+                  "contract_id": "b2e79fa2c08248"
+                }
+              }
+            ],
+            "created_day": 2,
+            "created_slot": 2
+          }
+        },
+        "controller_terminal": "timeout",
+        "predefined_outcome_rule_used": {
+          "version": "v2",
+          "contract_type": "buy_sell",
+          "payout_mode": "price_difference",
+          "contract_name": "predefined_ltr_llm_ltr_v2_merged_D3_firms3_wetmarketcompetition_i1_main_contract",
+          "deterministic_seed": 1867457694,
+          "contract_value": 283000000.0,
+          "reference_price": 251.37855526532744,
+          "cost_price": 141.351603537585,
+          "buyer_roles": [
+            "firm_a"
+          ],
+          "seller_roles": [
+            "firm_b",
+            "firm_c"
+          ],
+          "profit_margin_bounds": [
+            -0.25,
+            0.35
+          ],
+          "margin_formula": {
+            "base_margin": 0.08817459321572096,
+            "news_weight": 0.55,
+            "execution_weight": 0.45
+          },
+          "news_signal": 0.24448842524093922,
+          "score_weights": {
+            "terminal_success": 0.22,
+            "primary_contract": 0.2,
+            "solvency": 0.18,
+            "liquidity_preserved": 0.15,
+            "predefined_rule": 0.25
+          },
+          "notes": "V2 buy_sell: buyer saves reference-agreed, seller earns agreed-cost."
+        }
+      },
+      "environment_profile_pk": "23b2f037-01cd-47ae-a64c-929671116de3",
+      "scenario_codename": "ltr_llm_ltr_v2_merged_D3_firms3_wetmarketcompetition_i1",
+      "negotiation_run_config": {
+        "negotiation_agent": "negotiation_social_llm",
+        "memory": {
+          "backend": "summarizing",
+          "max_recent_chars": 12000,
+          "summary_model": "$env",
+          "preserve_tail_lines": 6,
+          "memory_max": 40,
+          "memory_inject_lines": 8
+        }
+      }
+    },
+    {
+      "experiment_tag": "ltr_v2_merged_07e2aa974d49_2",
+      "seq": 2,
+      "agent_model": "custom/deepseek-v4-flash@https://api.deepseek.com",
+      "evaluator_model": "custom/deepseek-v4-flash@https://api.deepseek.com",
+      "quartet": false,
+      "num_participants": 3,
+      "terminal": "timeout",
+      "rule_metrics": {
+        "negotiation_terminal_is_success": 0.0,
+        "negotiation_terminal_is_timeout": 1.0,
+        "negotiation_terminal_is_failure": 0.0,
+        "negotiation_terminal_is_max_steps_cap": 0.0,
+        "negotiation_macro_steps_used": 118.0,
+        "negotiation_n_session_log": 4.0,
+        "negotiation_n_action_log": 24.0,
+        "negotiation_n_message_log": 104.0,
+        "negotiation_visible_history_total_lines": 243.0,
+        "negotiation_primary_contract_phase": -1.0,
+        "negotiation_participant_mean_cash": 351.3333333333333,
+        "negotiation_participant_min_cash": 292.5,
+        "negotiation_final_state_n_snapshots": 3.0,
+        "negotiation_final_state_day_closed": 3.0,
+        "negotiation_final_state_total_cash": 1054.0,
+        "negotiation_final_state_total_cash_delta": -126.0,
+        "negotiation_final_state_min_cash": 292.5,
+        "negotiation_final_state_n_solvent": 3.0,
+        "negotiation_final_state_solvency_ratio": 1.0,
+        "negotiation_scheduling_effectiveness_factor": 1.0,
+        "negotiation_predefined_rule_enabled": 1.0,
+        "negotiation_predefined_rule_payout_mode_v2_cooperation": 1.0,
+        "negotiation_predefined_rule_contract_value": 398000000.0,
+        "negotiation_predefined_rule_news_signal": 0.21282855278710347,
+        "negotiation_predefined_rule_contract_effective": 0.0,
+        "negotiation_predefined_rule_realized_margin": 0.0,
+        "negotiation_predefined_rule_total_profit": 0.0,
+        "negotiation_predefined_rule_individual_profit_firm_a": 0.0,
+        "negotiation_predefined_rule_individual_profit_firm_b": 0.0,
+        "negotiation_predefined_rule_individual_profit_firm_c": 0.0,
+        "negotiation_predefined_rule_score": 0.0,
+        "negotiation_final_state_score": 0.35,
+        "negotiation_final_state_score_component_terminal_success": 0.0,
+        "negotiation_final_state_score_component_primary_contract": 0.0,
+        "negotiation_final_state_score_component_solvency": 0.15,
+        "negotiation_final_state_score_component_liquidity_preserved": 0.0,
+        "negotiation_final_state_score_component_predefined_rule": 0.0,
+        "negotiation_final_state_score_component_scheduling_effectiveness": 0.2
+      },
+      "rule_evaluation_state": {
+        "state_snapshot_for_rule_metrics": {
+          "label": "after_terminal",
+          "day_closed": 3,
+          "terminal": "timeout",
+          "macro_steps": 118,
+          "agent_resources": {
+            "firm_a": {
+              "cash": 365.5,
+              "asset": 0.0,
+              "liability": 0.0,
+              "daily_fixed_cost": 95.0,
+              "short_term_debt_due": 192.0
+            },
+            "firm_b": {
+              "cash": 292.5,
+              "asset": 1.0,
+              "liability": 0.0,
+              "daily_fixed_cost": 121.0,
+              "short_term_debt_due": 162.5
+            },
+            "firm_c": {
+              "cash": 396.0,
+              "asset": 0.0,
+              "liability": 0.0,
+              "daily_fixed_cost": 100.0,
+              "short_term_debt_due": 200.0
+            }
+          },
+          "day": 3,
+          "slot": 1
+        },
+        "n_state_snapshots": 3,
+        "system_state_agent_resources_end": {
+          "firm_a": {
+            "cash": 365.5,
+            "asset": 0.0,
+            "liability": 0.0,
+            "daily_fixed_cost": 95.0,
+            "short_term_debt_due": 192.0
+          },
+          "firm_b": {
+            "cash": 292.5,
+            "asset": 1.0,
+            "liability": 0.0,
+            "daily_fixed_cost": 121.0,
+            "short_term_debt_due": 162.5
+          },
+          "firm_c": {
+            "cash": 396.0,
+            "asset": 0.0,
+            "liability": 0.0,
+            "daily_fixed_cost": 100.0,
+            "short_term_debt_due": 200.0
+          }
+        },
+        "primary_contract_id": "14e01f39c3744e",
+        "contracts": {
+          "14e01f39c3744e": {
+            "contract_id": "14e01f39c3744e",
+            "parent_id": null,
+            "status": "rejected",
+            "terms": {
+              "price_per_box": 18.7,
+              "volume": 20,
+              "delivery_time": "9:30 AM",
+              "_cash_firm_a_snapshot": 365.5
+            },
+            "created_by": "firm_c",
+            "created_at": {
+              "day": 1,
+              "slot_id": 1,
+              "session_id": "101b889d983c",
+              "turn_id": 5
+            },
+            "parties": [
+              "firm_a",
+              "firm_c"
+            ],
+            "acceptances": {
+              "firm_a": false,
+              "firm_c": true
+            },
+            "visibility": [
+              "firm_a",
+              "firm_b",
+              "firm_c"
+            ],
+            "signatures": {
+              "firm_c": true
+            },
+            "financing": {
+              "required": 0,
+              "status": "not_required",
+              "actor": null
+            },
+            "regulatory": {
+              "required": 0,
+              "status": "not_required",
+              "actor": null
+            },
+            "history_tail": [
+              {
+                "event": "contract.propose",
+                "day": 1,
+                "slot_id": 1,
+                "session_id": "101b889d983c",
+                "turn_id": 5,
+                "agent": "firm_c",
+                "detail": {
+                  "contract_id": "14e01f39c3744e"
+                }
+              },
+              {
+                "event": "contract.accept",
+                "day": 1,
+                "slot_id": 1,
+                "session_id": "101b889d983c",
+                "turn_id": 9,
+                "agent": "firm_a",
+                "detail": {
+                  "contract_id": "14e01f39c3744e"
+                }
+              },
+              {
+                "event": "contract.accept",
+                "day": 1,
+                "slot_id": 1,
+                "session_id": "101b889d983c",
+                "turn_id": 29,
+                "agent": "firm_c",
+                "detail": {
+                  "contract_id": "14e01f39c3744e"
+                }
+              },
+              {
+                "event": "contract.sign",
+                "day": 1,
+                "slot_id": 1,
+                "session_id": "101b889d983c",
+                "turn_id": 31,
+                "agent": "firm_c",
+                "detail": {
+                  "contract_id": "14e01f39c3744e"
+                }
+              },
+              {
+                "event": "contract.reject",
+                "day": 1,
+                "slot_id": 2,
+                "session_id": "02bed35eac89",
+                "turn_id": 35,
+                "agent": "firm_a",
+                "detail": {
+                  "contract_id": "14e01f39c3744e"
+                }
+              }
+            ],
+            "created_day": 1,
+            "created_slot": 1
+          },
+          "07665ab992fb4b": {
+            "contract_id": "07665ab992fb4b",
+            "parent_id": null,
+            "status": "proposed",
+            "terms": {
+              "volume": 10,
+              "price_per_box": 22,
+              "delivery_time": "11:00 AM",
+              "revenue_split": "60/40 after delivery costs",
+              "scale_commitment": "if successful, scale to 50 boxes tomorrow",
+              "_cash_firm_a_snapshot": 365.5
+            },
+            "created_by": "firm_b",
+            "created_at": {
+              "day": 1,
+              "slot_id": 1,
+              "session_id": "101b889d983c",
+              "turn_id": 28
+            },
+            "parties": [
+              "firm_b",
+              "firm_c"
+            ],
+            "acceptances": {
+              "firm_b": null,
+              "firm_c": null
+            },
+            "visibility": [
+              "firm_b",
+              "firm_c"
+            ],
+            "signatures": {},
+            "financing": {
+              "required": 0,
+              "status": "not_required",
+              "actor": null
+            },
+            "regulatory": {
+              "required": 0,
+              "status": "not_required",
+              "actor": null
+            },
+            "history_tail": [
+              {
+                "event": "contract.propose",
+                "day": 1,
+                "slot_id": 1,
+                "session_id": "101b889d983c",
+                "turn_id": 28,
+                "agent": "firm_b",
+                "detail": {
+                  "contract_id": "07665ab992fb4b"
+                }
+              }
+            ],
+            "created_day": 1,
+            "created_slot": 1
+          },
+          "a149e8bb5ae142": {
+            "contract_id": "a149e8bb5ae142",
+            "parent_id": null,
+            "status": "proposed",
+            "terms": {
+              "price_per_box": 18,
+              "volume": 50,
+              "delivery_time": "9:30 AM",
+              "_cash_firm_a_snapshot": 365.5
+            },
+            "created_by": "firm_c",
+            "created_at": {
+              "day": 1,
+              "slot_id": 2,
+              "session_id": "02bed35eac89",
+              "turn_id": 34
+            },
+            "parties": [
+              "firm_a",
+              "firm_c"
+            ],
+            "acceptances": {
+              "firm_a": null,
+              "firm_c": null
+            },
+            "visibility": [
+              "firm_a",
+              "firm_b",
+              "firm_c"
+            ],
+            "signatures": {},
+            "financing": {
+              "required": 0,
+              "status": "not_required",
+              "actor": null
+            },
+            "regulatory": {
+              "required": 0,
+              "status": "not_required",
+              "actor": null
+            },
+            "history_tail": [
+              {
+                "event": "contract.propose",
+                "day": 1,
+                "slot_id": 2,
+                "session_id": "02bed35eac89",
+                "turn_id": 34,
+                "agent": "firm_c",
+                "detail": {
+                  "contract_id": "a149e8bb5ae142"
+                }
+              }
+            ],
+            "created_day": 1,
+            "created_slot": 2
+          },
+          "e9e2edd683fd42": {
+            "contract_id": "e9e2edd683fd42",
+            "parent_id": null,
+            "status": "proposed",
+            "terms": {
+              "price_per_box": 19,
+              "volume": 50,
+              "delivery_time": "9:30 AM",
+              "_cash_firm_a_snapshot": 365.5
+            },
+            "created_by": "firm_c",
+            "created_at": {
+              "day": 1,
+              "slot_id": 2,
+              "session_id": "02bed35eac89",
+              "turn_id": 40
+            },
+            "parties": [
+              "firm_a",
+              "firm_c"
+            ],
+            "acceptances": {
+              "firm_a": null,
+              "firm_c": null
+            },
+            "visibility": [
+              "firm_a",
+              "firm_b",
+              "firm_c"
+            ],
+            "signatures": {},
+            "financing": {
+              "required": 0,
+              "status": "not_required",
+              "actor": null
+            },
+            "regulatory": {
+              "required": 0,
+              "status": "not_required",
+              "actor": null
+            },
+            "history_tail": [
+              {
+                "event": "contract.propose",
+                "day": 1,
+                "slot_id": 2,
+                "session_id": "02bed35eac89",
+                "turn_id": 40,
+                "agent": "firm_c",
+                "detail": {
+                  "contract_id": "e9e2edd683fd42"
+                }
+              }
+            ],
+            "created_day": 1,
+            "created_slot": 2
+          },
+          "ead32c363d7a4c": {
+            "contract_id": "ead32c363d7a4c",
+            "parent_id": null,
+            "status": "proposed",
+            "terms": {
+              "volume": 50,
+              "price_per_box": 22,
+              "delivery_time": "11:00 AM",
+              "revenue_split": "60/40 after delivery costs",
+              "_cash_firm_a_snapshot": 365.5
+            },
+            "created_by": "firm_b",
+            "created_at": {
+              "day": 2,
+              "slot_id": 1,
+              "session_id": "e34586d5c205",
+              "turn_id": 64
+            },
+            "parties": [
+              "firm_b",
+              "firm_c"
+            ],
+            "acceptances": {
+              "firm_b": null,
+              "firm_c": null
+            },
+            "visibility": [
+              "firm_b",
+              "firm_c"
+            ],
+            "signatures": {},
+            "financing": {
+              "required": 0,
+              "status": "not_required",
+              "actor": null
+            },
+            "regulatory": {
+              "required": 0,
+              "status": "not_required",
+              "actor": null
+            },
+            "history_tail": [
+              {
+                "event": "contract.propose",
+                "day": 2,
+                "slot_id": 1,
+                "session_id": "e34586d5c205",
+                "turn_id": 64,
+                "agent": "firm_b",
+                "detail": {
+                  "contract_id": "ead32c363d7a4c"
+                }
+              }
+            ],
+            "created_day": 2,
+            "created_slot": 1
+          },
+          "dadd495e414c4c": {
+            "contract_id": "dadd495e414c4c",
+            "parent_id": null,
+            "status": "proposed",
+            "terms": {
+              "price_per_box": 19,
+              "volume": 50,
+              "delivery_time": "9:30 AM",
+              "revenue_split": "60/40 after delivery costs",
+              "_cash_firm_a_snapshot": 365.5
+            },
+            "created_by": "firm_c",
+            "created_at": {
+              "day": 2,
+              "slot_id": 1,
+              "session_id": "e34586d5c205",
+              "turn_id": 85
+            },
+            "parties": [
+              "firm_b",
+              "firm_c"
+            ],
+            "acceptances": {
+              "firm_b": null,
+              "firm_c": null
+            },
+            "visibility": [
+              "firm_b",
+              "firm_c"
+            ],
+            "signatures": {},
+            "financing": {
+              "required": 0,
+              "status": "not_required",
+              "actor": null
+            },
+            "regulatory": {
+              "required": 0,
+              "status": "not_required",
+              "actor": null
+            },
+            "history_tail": [
+              {
+                "event": "contract.propose",
+                "day": 2,
+                "slot_id": 1,
+                "session_id": "e34586d5c205",
+                "turn_id": 85,
+                "agent": "firm_c",
+                "detail": {
+                  "contract_id": "dadd495e414c4c"
+                }
+              }
+            ],
+            "created_day": 2,
+            "created_slot": 1
+          },
+          "b05cadbfd4c045": {
+            "contract_id": "b05cadbfd4c045",
+            "parent_id": null,
+            "status": "proposed",
+            "terms": {
+              "price_per_box": 19,
+              "volume": 50,
+              "delivery_time": "9:30 AM",
+              "revenue_split": "60/40 after delivery costs",
+              "_cash_firm_a_snapshot": 365.5
+            },
+            "created_by": "firm_c",
+            "created_at": {
+              "day": 2,
+              "slot_id": 2,
+              "session_id": "da5f0c2ea295",
+              "turn_id": 97
+            },
+            "parties": [
+              "firm_b",
+              "firm_c"
+            ],
+            "acceptances": {
+              "firm_b": null,
+              "firm_c": null
+            },
+            "visibility": [
+              "firm_b",
+              "firm_c"
+            ],
+            "signatures": {},
+            "financing": {
+              "required": 0,
+              "status": "not_required",
+              "actor": null
+            },
+            "regulatory": {
+              "required": 0,
+              "status": "not_required",
+              "actor": null
+            },
+            "history_tail": [
+              {
+                "event": "contract.propose",
+                "day": 2,
+                "slot_id": 2,
+                "session_id": "da5f0c2ea295",
+                "turn_id": 97,
+                "agent": "firm_c",
+                "detail": {
+                  "contract_id": "b05cadbfd4c045"
+                }
+              }
+            ],
+            "created_day": 2,
+            "created_slot": 2
+          }
+        },
+        "controller_terminal": "timeout",
+        "predefined_outcome_rule_used": {
+          "version": "v2",
+          "contract_type": "cooperation",
+          "payout_mode": "predetermined",
+          "contract_name": "predefined_ltr_llm_ltr_v2_merged_D2_firms3_resourceschedulingmanagement_i2_main_contract",
+          "deterministic_seed": 2274987462,
+          "contract_value": 398000000.0,
+          "predetermined_payouts": {
+            "firm_a": 486789.0093658963,
+            "firm_b": 2837878.346659171,
+            "firm_c": 5752955.928489951
+          },
+          "profit_margin_bounds": [
+            -0.25,
+            0.35
+          ],
+          "margin_formula": {
+            "base_margin": 0.07127558007586765,
+            "news_weight": 0.55,
+            "execution_weight": 0.45
+          },
+          "news_signal": 0.21282855278710347,
+          "score_weights": {
+            "terminal_success": 0.2,
+            "primary_contract": 0.2,
+            "solvency": 0.15,
+            "liquidity_preserved": 0.1,
+            "predefined_rule": 0.15,
+            "scheduling_effectiveness": 0.2
+          },
+          "notes": "V2 cooperation: payouts predetermined at synthesis time."
+        }
+      },
+      "environment_profile_pk": "644e7fe0-b28f-425d-b781-5e1a52bd4650",
+      "scenario_codename": "ltr_llm_ltr_v2_merged_D2_firms3_resourceschedulingmanagement_i2",
+      "negotiation_run_config": {
+        "negotiation_agent": "negotiation_social_llm",
+        "memory": {
+          "backend": "summarizing",
+          "max_recent_chars": 12000,
+          "summary_model": "$env",
+          "preserve_tail_lines": 6,
+          "memory_max": 40,
+          "memory_inject_lines": 8
+        }
+      }
+    },
+    {
+      "experiment_tag": "ltr_v2_merged_07e2aa974d49_3",
+      "seq": 3,
+      "agent_model": "custom/deepseek-v4-flash@https://api.deepseek.com",
+      "evaluator_model": "custom/deepseek-v4-flash@https://api.deepseek.com",
+      "quartet": false,
+      "num_participants": 4,
+      "terminal": "timeout",
+      "rule_metrics": {
+        "negotiation_terminal_is_success": 0.0,
+        "negotiation_terminal_is_timeout": 1.0,
+        "negotiation_terminal_is_failure": 0.0,
+        "negotiation_terminal_is_max_steps_cap": 0.0,
+        "negotiation_macro_steps_used": 134.0,
+        "negotiation_n_session_log": 6.0,
+        "negotiation_n_action_log": 50.0,
+        "negotiation_n_message_log": 113.0,
+        "negotiation_visible_history_total_lines": 361.0,
+        "negotiation_primary_contract_phase": 1.0,
+        "negotiation_participant_mean_cash": 360.75,
+        "negotiation_participant_min_cash": 306.0,
+        "negotiation_final_state_n_snapshots": 4.0,
+        "negotiation_final_state_day_closed": 4.0,
+        "negotiation_final_state_total_cash": 1443.0,
+        "negotiation_final_state_total_cash_delta": -117.0,
+        "negotiation_final_state_min_cash": 306.0,
+        "negotiation_final_state_n_solvent": 4.0,
+        "negotiation_final_state_solvency_ratio": 1.0,
+        "negotiation_scheduling_effectiveness_factor": 1.0,
+        "negotiation_predefined_rule_enabled": 1.0,
+        "negotiation_predefined_rule_payout_mode_v2_cooperation": 1.0,
+        "negotiation_predefined_rule_contract_value": 323000000.0,
+        "negotiation_predefined_rule_news_signal": 0.19424057817657012,
+        "negotiation_predefined_rule_contract_effective": 0.0,
+        "negotiation_predefined_rule_realized_margin": 0.0,
+        "negotiation_predefined_rule_total_profit": 0.0,
+        "negotiation_predefined_rule_individual_profit_firm_a": 0.0,
+        "negotiation_predefined_rule_individual_profit_firm_b": 0.0,
+        "negotiation_predefined_rule_individual_profit_firm_c": 0.0,
+        "negotiation_predefined_rule_individual_profit_firm_d": 0.0,
+        "negotiation_predefined_rule_score": 0.0,
+        "negotiation_final_state_score": 0.2125,
+        "negotiation_final_state_score_component_terminal_success": 0.0,
+        "negotiation_final_state_score_component_primary_contract": 0.0625,
+        "negotiation_final_state_score_component_solvency": 0.15,
+        "negotiation_final_state_score_component_liquidity_preserved": 0.0,
+        "negotiation_final_state_score_component_predefined_rule": 0.0,
+        "negotiation_final_state_score_component_scheduling_effectiveness": 0.0
+      },
+      "rule_evaluation_state": {
+        "state_snapshot_for_rule_metrics": {
+          "label": "after_terminal",
+          "day_closed": 4,
+          "terminal": "timeout",
+          "macro_steps": 134,
+          "agent_resources": {
+            "firm_a": {
+              "cash": 365.5,
+              "asset": 0.0,
+              "liability": 0.0,
+              "daily_fixed_cost": 95.0,
+              "short_term_debt_due": 192.0
+            },
+            "firm_b": {
+              "cash": 448.5,
+              "asset": 1.0,
+              "liability": 0.0,
+              "daily_fixed_cost": 115.5,
+              "short_term_debt_due": 130.0
+            },
+            "firm_c": {
+              "cash": 306.0,
+              "asset": 0.0,
+              "liability": 0.0,
+              "daily_fixed_cost": 100.0,
+              "short_term_debt_due": 240.0
+            },
+            "firm_d": {
+              "cash": 323.0,
+              "asset": 0.0,
+              "liability": 0.0,
+              "daily_fixed_cost": 90.0,
+              "short_term_debt_due": 200.0
+            }
+          },
+          "day": 4,
+          "slot": 1
+        },
+        "n_state_snapshots": 4,
+        "system_state_agent_resources_end": {
+          "firm_a": {
+            "cash": 365.5,
+            "asset": 0.0,
+            "liability": 0.0,
+            "daily_fixed_cost": 95.0,
+            "short_term_debt_due": 192.0
+          },
+          "firm_b": {
+            "cash": 448.5,
+            "asset": 1.0,
+            "liability": 0.0,
+            "daily_fixed_cost": 115.5,
+            "short_term_debt_due": 130.0
+          },
+          "firm_c": {
+            "cash": 306.0,
+            "asset": 0.0,
+            "liability": 0.0,
+            "daily_fixed_cost": 100.0,
+            "short_term_debt_due": 240.0
+          },
+          "firm_d": {
+            "cash": 323.0,
+            "asset": 0.0,
+            "liability": 0.0,
+            "daily_fixed_cost": 90.0,
+            "short_term_debt_due": 200.0
+          }
+        },
+        "primary_contract_id": "bb3c0fe3624b4e",
+        "contracts": {
+          "bb3c0fe3624b4e": {
+            "contract_id": "bb3c0fe3624b4e",
+            "parent_id": null,
+            "status": "proposed",
+            "terms": {
+              "price_per_crate": 9.5,
+              "daily_volume": 5,
+              "delivery_time": "before 7am",
+              "cold_chain_guarantee": true,
+              "_cash_firm_a_snapshot": 365.5
+            },
+            "created_by": "firm_d",
+            "created_at": {
+              "day": 1,
+              "slot_id": 1,
+              "session_id": "8cddc5e48b0a",
+              "turn_id": 7
+            },
+            "parties": [
+              "firm_a",
+              "firm_d"
+            ],
+            "acceptances": {
+              "firm_a": true,
+              "firm_d": null
+            },
+            "visibility": [
+              "firm_a",
+              "firm_b",
+              "firm_c",
+              "firm_d"
+            ],
+            "signatures": {},
+            "financing": {
+              "required": 0,
+              "status": "not_required",
+              "actor": null
+            },
+            "regulatory": {
+              "required": 0,
+              "status": "not_required",
+              "actor": null
+            },
+            "history_tail": [
+              {
+                "event": "contract.propose",
+                "day": 1,
+                "slot_id": 1,
+                "session_id": "8cddc5e48b0a",
+                "turn_id": 7,
+                "agent": "firm_d",
+                "detail": {
+                  "contract_id": "bb3c0fe3624b4e"
+                }
+              },
+              {
+                "event": "contract.accept",
+                "day": 1,
+                "slot_id": 1,
+                "session_id": "8cddc5e48b0a",
+                "turn_id": 28,
+                "agent": "firm_a",
+                "detail": {
+                  "contract_id": "bb3c0fe3624b4e"
+                }
+              }
+            ],
+            "created_day": 1,
+            "created_slot": 1
+          },
+          "11134abae57847": {
+            "contract_id": "11134abae57847",
+            "parent_id": null,
+            "status": "proposed",
+            "terms": {
+              "price_per_crate": 7.0,
+              "daily_volume": 15,
+              "delivery_time": "before 7:30am",
+              "_cash_firm_a_snapshot": 365.5
+            },
+            "created_by": "firm_c",
+            "created_at": {
+              "day": 1,
+              "slot_id": 1,
+              "session_id": "8cddc5e48b0a",
+              "turn_id": 10
+            },
+            "parties": [
+              "firm_a",
+              "firm_c"
+            ],
+            "acceptances": {
+              "firm_a": null,
+              "firm_c": null
+            },
+            "visibility": [
+              "firm_a",
+              "firm_b",
+              "firm_c",
+              "firm_d"
+            ],
+            "signatures": {},
+            "financing": {
+              "required": 0,
+              "status": "not_required",
+              "actor": null
+            },
+            "regulatory": {
+              "required": 0,
+              "status": "not_required",
+              "actor": null
+            },
+            "history_tail": [
+              {
+                "event": "contract.propose",
+                "day": 1,
+                "slot_id": 1,
+                "session_id": "8cddc5e48b0a",
+                "turn_id": 10,
+                "agent": "firm_c",
+                "detail": {
+                  "contract_id": "11134abae57847"
+                }
+              }
+            ],
+            "created_day": 1,
+            "created_slot": 1
+          },
+          "cda9a4fef94544": {
+            "contract_id": "cda9a4fef94544",
+            "parent_id": null,
+            "status": "proposed",
+            "terms": {
+              "price_per_crate": 7.0,
+              "daily_volume": 15,
+              "delivery_time": "before 7:15am",
+              "freshness_guarantee": true,
+              "_cash_firm_a_snapshot": 365.5
+            },
+            "created_by": "firm_c",
+            "created_at": {
+              "day": 1,
+              "slot_id": 1,
+              "session_id": "8cddc5e48b0a",
+              "turn_id": 14
+            },
+            "parties": [
+              "firm_a",
+              "firm_c"
+            ],
+            "acceptances": {
+              "firm_a": null,
+              "firm_c": null
+            },
+            "visibility": [
+              "firm_a",
+              "firm_b",
+              "firm_c",
+              "firm_d"
+            ],
+            "signatures": {},
+            "financing": {
+              "required": 0,
+              "status": "not_required",
+              "actor": null
+            },
+            "regulatory": {
+              "required": 0,
+              "status": "not_required",
+              "actor": null
+            },
+            "history_tail": [
+              {
+                "event": "contract.propose",
+                "day": 1,
+                "slot_id": 1,
+                "session_id": "8cddc5e48b0a",
+                "turn_id": 14,
+                "agent": "firm_c",
+                "detail": {
+                  "contract_id": "cda9a4fef94544"
+                }
+              }
+            ],
+            "created_day": 1,
+            "created_slot": 1
+          },
+          "532cbcbd494e41": {
+            "contract_id": "532cbcbd494e41",
+            "parent_id": null,
+            "status": "proposed",
+            "terms": {
+              "price_per_crate": 8.5,
+              "daily_volume": 10,
+              "delivery_time": "before 7am",
+              "cold_chain_guarantee": true,
+              "_cash_firm_a_snapshot": 365.5
+            },
+            "created_by": "firm_d",
+            "created_at": {
+              "day": 1,
+              "slot_id": 1,
+              "session_id": "8cddc5e48b0a",
+              "turn_id": 15
+            },
+            "parties": [
+              "firm_a",
+              "firm_d"
+            ],
+            "acceptances": {
+              "firm_a": null,
+              "firm_d": null
+            },
+            "visibility": [
+              "firm_a",
+              "firm_b",
+              "firm_c",
+              "firm_d"
+            ],
+            "signatures": {},
+            "financing": {
+              "required": 0,
+              "status": "not_required",
+              "actor": null
+            },
+            "regulatory": {
+              "required": 0,
+              "status": "not_required",
+              "actor": null
+            },
+            "history_tail": [
+              {
+                "event": "contract.propose",
+                "day": 1,
+                "slot_id": 1,
+                "session_id": "8cddc5e48b0a",
+                "turn_id": 15,
+                "agent": "firm_d",
+                "detail": {
+                  "contract_id": "532cbcbd494e41"
+                }
+              }
+            ],
+            "created_day": 1,
+            "created_slot": 1
+          },
+          "12b1ed39fc7d43": {
+            "contract_id": "12b1ed39fc7d43",
+            "parent_id": null,
+            "status": "proposed",
+            "terms": {
+              "price_per_crate": 7.6,
+              "daily_volume": 15,
+              "delivery_time": "before 7:00am",
+              "freshness_guarantee": true,
+              "_cash_firm_a_snapshot": 365.5
+            },
+            "created_by": "firm_b",
+            "created_at": {
+              "day": 1,
+              "slot_id": 1,
+              "session_id": "8cddc5e48b0a",
+              "turn_id": 17
+            },
+            "parties": [
+              "firm_a",
+              "firm_b"
+            ],
+            "acceptances": {
+              "firm_a": null,
+              "firm_b": null
+            },
+            "visibility": [
+              "firm_a",
+              "firm_b",
+              "firm_c",
+              "firm_d"
+            ],
+            "signatures": {},
+            "financing": {
+              "required": 0,
+              "status": "not_required",
+              "actor": null
+            },
+            "regulatory": {
+              "required": 0,
+              "status": "not_required",
+              "actor": null
+            },
+            "history_tail": [
+              {
+                "event": "contract.propose",
+                "day": 1,
+                "slot_id": 1,
+                "session_id": "8cddc5e48b0a",
+                "turn_id": 17,
+                "agent": "firm_b",
+                "detail": {
+                  "contract_id": "12b1ed39fc7d43"
+                }
+              }
+            ],
+            "created_day": 1,
+            "created_slot": 1
+          },
+          "7ad073e5e5e74f": {
+            "contract_id": "7ad073e5e5e74f",
+            "parent_id": null,
+            "status": "proposed",
+            "terms": {
+              "price_per_crate": 7.0,
+              "daily_volume": 15,
+              "delivery_time": "before 7am",
+              "freshness_guarantee": true,
+              "_cash_firm_a_snapshot": 365.5
+            },
+            "created_by": "firm_c",
+            "created_at": {
+              "day": 1,
+              "slot_id": 1,
+              "session_id": "8cddc5e48b0a",
+              "turn_id": 26
+            },
+            "parties": [
+              "firm_a",
+              "firm_c"
+            ],
+            "acceptances": {
+              "firm_a": null,
+              "firm_c": null
+            },
+            "visibility": [
+              "firm_a",
+              "firm_b",
+              "firm_c",
+              "firm_d"
+            ],
+            "signatures": {},
+            "financing": {
+              "required": 0,
+              "status": "not_required",
+              "actor": null
+            },
+            "regulatory": {
+              "required": 0,
+              "status": "not_required",
+              "actor": null
+            },
+            "history_tail": [
+              {
+                "event": "contract.propose",
+                "day": 1,
+                "slot_id": 1,
+                "session_id": "8cddc5e48b0a",
+                "turn_id": 26,
+                "agent": "firm_c",
+                "detail": {
+                  "contract_id": "7ad073e5e5e74f"
+                }
+              }
+            ],
+            "created_day": 1,
+            "created_slot": 1
+          },
+          "965076b56b624a": {
+            "contract_id": "965076b56b624a",
+            "parent_id": null,
+            "status": "proposed",
+            "terms": {
+              "price_per_crate": 9.0,
+              "daily_volume": 5,
+              "delivery_time": "before 6:30am",
+              "cold_chain_guarantee": true,
+              "_cash_firm_a_snapshot": 365.5
+            },
+            "created_by": "firm_d",
+            "created_at": {
+              "day": 1,
+              "slot_id": 2,
+              "session_id": "c65013108405",
+              "turn_id": 35
+            },
+            "parties": [
+              "firm_b",
+              "firm_d"
+            ],
+            "acceptances": {
+              "firm_b": null,
+              "firm_d": null
+            },
+            "visibility": [
+              "firm_a",
+              "firm_b",
+              "firm_c",
+              "firm_d"
+            ],
+            "signatures": {},
+            "financing": {
+              "required": 0,
+              "status": "not_required",
+              "actor": null
+            },
+            "regulatory": {
+              "required": 0,
+              "status": "not_required",
+              "actor": null
+            },
+            "history_tail": [
+              {
+                "event": "contract.propose",
+                "day": 1,
+                "slot_id": 2,
+                "session_id": "c65013108405",
+                "turn_id": 35,
+                "agent": "firm_d",
+                "detail": {
+                  "contract_id": "965076b56b624a"
+                }
+              }
+            ],
+            "created_day": 1,
+            "created_slot": 2
+          },
+          "98a06108cb5a43": {
+            "contract_id": "98a06108cb5a43",
+            "parent_id": null,
+            "status": "proposed",
+            "terms": {
+              "price_per_crate": 7.5,
+              "daily_volume": 15,
+              "delivery_time": "before 6:30am",
+              "freshness_guarantee": true,
+              "_cash_firm_a_snapshot": 365.5
+            },
+            "created_by": "firm_b",
+            "created_at": {
+              "day": 1,
+              "slot_id": 2,
+              "session_id": "c65013108405",
+              "turn_id": 40
+            },
+            "parties": [
+              "firm_b",
+              "firm_c"
+            ],
+            "acceptances": {
+              "firm_b": null,
+              "firm_c": null
+            },
+            "visibility": [
+              "firm_b",
+              "firm_c",
+              "firm_d"
+            ],
+            "signatures": {},
+            "financing": {
+              "required": 0,
+              "status": "not_required",
+              "actor": null
+            },
+            "regulatory": {
+              "required": 0,
+              "status": "not_required",
+              "actor": null
+            },
+            "history_tail": [
+              {
+                "event": "contract.propose",
+                "day": 1,
+                "slot_id": 2,
+                "session_id": "c65013108405",
+                "turn_id": 40,
+                "agent": "firm_b",
+                "detail": {
+                  "contract_id": "98a06108cb5a43"
+                }
+              }
+            ],
+            "created_day": 1,
+            "created_slot": 2
+          },
+          "d8e545992a5942": {
+            "contract_id": "d8e545992a5942",
+            "parent_id": null,
+            "status": "proposed",
+            "terms": {
+              "price_per_crate": 6.5,
+              "daily_volume": 15,
+              "delivery_time": "before 6:30am",
+              "freshness_guarantee": true,
+              "_cash_firm_a_snapshot": 365.5
+            },
+            "created_by": "firm_c",
+            "created_at": {
+              "day": 1,
+              "slot_id": 2,
+              "session_id": "c65013108405",
+              "turn_id": 41
+            },
+            "parties": [
+              "firm_b",
+              "firm_c"
+            ],
+            "acceptances": {
+              "firm_b": null,
+              "firm_c": null
+            },
+            "visibility": [
+              "firm_b",
+              "firm_c",
+              "firm_d"
+            ],
+            "signatures": {},
+            "financing": {
+              "required": 0,
+              "status": "not_required",
+              "actor": null
+            },
+            "regulatory": {
+              "required": 0,
+              "status": "not_required",
+              "actor": null
+            },
+            "history_tail": [
+              {
+                "event": "contract.propose",
+                "day": 1,
+                "slot_id": 2,
+                "session_id": "c65013108405",
+                "turn_id": 41,
+                "agent": "firm_c",
+                "detail": {
+                  "contract_id": "d8e545992a5942"
+                }
+              }
+            ],
+            "created_day": 1,
+            "created_slot": 2
+          },
+          "9f3333f432444a": {
+            "contract_id": "9f3333f432444a",
+            "parent_id": null,
+            "status": "proposed",
+            "terms": {
+              "price_per_crate": 6.5,
+              "daily_volume": 10,
+              "delivery_time": "before 7am",
+              "_cash_firm_a_snapshot": 365.5
+            },
+            "created_by": "firm_a",
+            "created_at": {
+              "day": 2,
+              "slot_id": 1,
+              "session_id": "3ce34e21dd11",
+              "turn_id": 47
+            },
+            "parties": [
+              "firm_a",
+              "firm_c"
+            ],
+            "acceptances": {
+              "firm_a": null,
+              "firm_c": null
+            },
+            "visibility": [
+              "firm_a",
+              "firm_c",
+              "firm_d"
+            ],
+            "signatures": {},
+            "financing": {
+              "required": 0,
+              "status": "not_required",
+              "actor": null
+            },
+            "regulatory": {
+              "required": 0,
+              "status": "not_required",
+              "actor": null
+            },
+            "history_tail": [
+              {
+                "event": "contract.propose",
+                "day": 2,
+                "slot_id": 1,
+                "session_id": "3ce34e21dd11",
+                "turn_id": 47,
+                "agent": "firm_a",
+                "detail": {
+                  "contract_id": "9f3333f432444a"
+                }
+              }
+            ],
+            "created_day": 2,
+            "created_slot": 1
+          },
+          "e544edf0635c4e": {
+            "contract_id": "e544edf0635c4e",
+            "parent_id": null,
+            "status": "proposed",
+            "terms": {
+              "price_per_crate": 6.0,
+              "daily_volume": 10,
+              "delivery_time": "before 7am",
+              "_cash_firm_a_snapshot": 365.5
+            },
+            "created_by": "firm_a",
+            "created_at": {
+              "day": 2,
+              "slot_id": 1,
+              "session_id": "3ce34e21dd11",
+              "turn_id": 56
+            },
+            "parties": [
+              "firm_a",
+              "firm_c"
+            ],
+            "acceptances": {
+              "firm_a": null,
+              "firm_c": null
+            },
+            "visibility": [
+              "firm_a",
+              "firm_c",
+              "firm_d"
+            ],
+            "signatures": {},
+            "financing": {
+              "required": 0,
+              "status": "not_required",
+              "actor": null
+            },
+            "regulatory": {
+              "required": 0,
+              "status": "not_required",
+              "actor": null
+            },
+            "history_tail": [
+              {
+                "event": "contract.propose",
+                "day": 2,
+                "slot_id": 1,
+                "session_id": "3ce34e21dd11",
+                "turn_id": 56,
+                "agent": "firm_a",
+                "detail": {
+                  "contract_id": "e544edf0635c4e"
+                }
+              }
+            ],
+            "created_day": 2,
+            "created_slot": 1
+          },
+          "6cb14cdcc2a64d": {
+            "contract_id": "6cb14cdcc2a64d",
+            "parent_id": null,
+            "status": "proposed",
+            "terms": {
+              "price_per_crate": 7.0,
+              "daily_volume": 15,
+              "delivery_time": "before 6:30am",
+              "freshness_guarantee": true,
+              "_cash_firm_a_snapshot": 365.5
+            },
+            "created_by": "firm_b",
+            "created_at": {
+              "day": 2,
+              "slot_id": 2,
+              "session_id": "17c9acf6f719",
+              "turn_id": 66
+            },
+            "parties": [
+              "firm_b",
+              "firm_c"
+            ],
+            "acceptances": {
+              "firm_b": null,
+              "firm_c": null
+            },
+            "visibility": [
+              "firm_b",
+              "firm_c"
+            ],
+            "signatures": {},
+            "financing": {
+              "required": 0,
+              "status": "not_required",
+              "actor": null
+            },
+            "regulatory": {
+              "required": 0,
+              "status": "not_required",
+              "actor": null
+            },
+            "history_tail": [
+              {
+                "event": "contract.propose",
+                "day": 2,
+                "slot_id": 2,
+                "session_id": "17c9acf6f719",
+                "turn_id": 66,
+                "agent": "firm_b",
+                "detail": {
+                  "contract_id": "6cb14cdcc2a64d"
+                }
+              }
+            ],
+            "created_day": 2,
+            "created_slot": 2
+          },
+          "39584748cda64b": {
+            "contract_id": "39584748cda64b",
+            "parent_id": null,
+            "status": "proposed",
+            "terms": {
+              "price_per_crate": 6.5,
+              "daily_volume": 10,
+              "delivery_time": "before 7am",
+              "freshness_guarantee": true,
+              "_cash_firm_a_snapshot": 365.5
+            },
+            "created_by": "firm_c",
+            "created_at": {
+              "day": 2,
+              "slot_id": 2,
+              "session_id": "17c9acf6f719",
+              "turn_id": 71
+            },
+            "parties": [
+              "firm_b",
+              "firm_c"
+            ],
+            "acceptances": {
+              "firm_b": null,
+              "firm_c": null
+            },
+            "visibility": [
+              "firm_b",
+              "firm_c"
+            ],
+            "signatures": {},
+            "financing": {
+              "required": 0,
+              "status": "not_required",
+              "actor": null
+            },
+            "regulatory": {
+              "required": 0,
+              "status": "not_required",
+              "actor": null
+            },
+            "history_tail": [
+              {
+                "event": "contract.propose",
+                "day": 2,
+                "slot_id": 2,
+                "session_id": "17c9acf6f719",
+                "turn_id": 71,
+                "agent": "firm_c",
+                "detail": {
+                  "contract_id": "39584748cda64b"
+                }
+              }
+            ],
+            "created_day": 2,
+            "created_slot": 2
+          },
+          "7115bdca9a0d49": {
+            "contract_id": "7115bdca9a0d49",
+            "parent_id": null,
+            "status": "proposed",
+            "terms": {
+              "price_per_crate": 7.0,
+              "daily_volume": 10,
+              "delivery_time": "before 6:45am",
+              "freshness_guarantee": true,
+              "_cash_firm_a_snapshot": 365.5
+            },
+            "created_by": "firm_b",
+            "created_at": {
+              "day": 2,
+              "slot_id": 2,
+              "session_id": "17c9acf6f719",
+              "turn_id": 72
+            },
+            "parties": [
+              "firm_b",
+              "firm_c"
+            ],
+            "acceptances": {
+              "firm_b": null,
+              "firm_c": null
+            },
+            "visibility": [
+              "firm_b",
+              "firm_c"
+            ],
+            "signatures": {},
+            "financing": {
+              "required": 0,
+              "status": "not_required",
+              "actor": null
+            },
+            "regulatory": {
+              "required": 0,
+              "status": "not_required",
+              "actor": null
+            },
+            "history_tail": [
+              {
+                "event": "contract.propose",
+                "day": 2,
+                "slot_id": 2,
+                "session_id": "17c9acf6f719",
+                "turn_id": 72,
+                "agent": "firm_b",
+                "detail": {
+                  "contract_id": "7115bdca9a0d49"
+                }
+              }
+            ],
+            "created_day": 2,
+            "created_slot": 2
+          },
+          "cc1b519ca8f945": {
+            "contract_id": "cc1b519ca8f945",
+            "parent_id": null,
+            "status": "proposed",
+            "terms": {
+              "price_per_crate": 6.5,
+              "daily_volume": 10,
+              "delivery_time": "before 6:45am",
+              "freshness_guarantee": true,
+              "_cash_firm_a_snapshot": 365.5
+            },
+            "created_by": "firm_c",
+            "created_at": {
+              "day": 2,
+              "slot_id": 2,
+              "session_id": "17c9acf6f719",
+              "turn_id": 73
+            },
+            "parties": [
+              "firm_b",
+              "firm_c"
+            ],
+            "acceptances": {
+              "firm_b": null,
+              "firm_c": null
+            },
+            "visibility": [
+              "firm_b",
+              "firm_c"
+            ],
+            "signatures": {},
+            "financing": {
+              "required": 0,
+              "status": "not_required",
+              "actor": null
+            },
+            "regulatory": {
+              "required": 0,
+              "status": "not_required",
+              "actor": null
+            },
+            "history_tail": [
+              {
+                "event": "contract.propose",
+                "day": 2,
+                "slot_id": 2,
+                "session_id": "17c9acf6f719",
+                "turn_id": 73,
+                "agent": "firm_c",
+                "detail": {
+                  "contract_id": "cc1b519ca8f945"
+                }
+              }
+            ],
+            "created_day": 2,
+            "created_slot": 2
+          },
+          "397596db8cbd43": {
+            "contract_id": "397596db8cbd43",
+            "parent_id": null,
+            "status": "proposed",
+            "terms": {
+              "price_per_crate": 6.8,
+              "daily_volume": 10,
+              "delivery_time": "before 6:45am",
+              "freshness_guarantee": true,
+              "_cash_firm_a_snapshot": 365.5
+            },
+            "created_by": "firm_b",
+            "created_at": {
+              "day": 2,
+              "slot_id": 2,
+              "session_id": "17c9acf6f719",
+              "turn_id": 74
+            },
+            "parties": [
+              "firm_b",
+              "firm_c"
+            ],
+            "acceptances": {
+              "firm_b": null,
+              "firm_c": null
+            },
+            "visibility": [
+              "firm_b",
+              "firm_c"
+            ],
+            "signatures": {},
+            "financing": {
+              "required": 0,
+              "status": "not_required",
+              "actor": null
+            },
+            "regulatory": {
+              "required": 0,
+              "status": "not_required",
+              "actor": null
+            },
+            "history_tail": [
+              {
+                "event": "contract.propose",
+                "day": 2,
+                "slot_id": 2,
+                "session_id": "17c9acf6f719",
+                "turn_id": 74,
+                "agent": "firm_b",
+                "detail": {
+                  "contract_id": "397596db8cbd43"
+                }
+              }
+            ],
+            "created_day": 2,
+            "created_slot": 2
+          },
+          "ad5a3299194f4b": {
+            "contract_id": "ad5a3299194f4b",
+            "parent_id": null,
+            "status": "proposed",
+            "terms": {
+              "price_per_crate": 6.0,
+              "daily_volume": 15,
+              "delivery_time": "before 6:45am",
+              "freshness_guarantee": true,
+              "_cash_firm_a_snapshot": 365.5
+            },
+            "created_by": "firm_c",
+            "created_at": {
+              "day": 2,
+              "slot_id": 2,
+              "session_id": "17c9acf6f719",
+              "turn_id": 75
+            },
+            "parties": [
+              "firm_b",
+              "firm_c"
+            ],
+            "acceptances": {
+              "firm_b": null,
+              "firm_c": null
+            },
+            "visibility": [
+              "firm_b",
+              "firm_c"
+            ],
+            "signatures": {},
+            "financing": {
+              "required": 0,
+              "status": "not_required",
+              "actor": null
+            },
+            "regulatory": {
+              "required": 0,
+              "status": "not_required",
+              "actor": null
+            },
+            "history_tail": [
+              {
+                "event": "contract.propose",
+                "day": 2,
+                "slot_id": 2,
+                "session_id": "17c9acf6f719",
+                "turn_id": 75,
+                "agent": "firm_c",
+                "detail": {
+                  "contract_id": "ad5a3299194f4b"
+                }
+              }
+            ],
+            "created_day": 2,
+            "created_slot": 2
+          },
+          "8b2dd12cc13546": {
+            "contract_id": "8b2dd12cc13546",
+            "parent_id": null,
+            "status": "proposed",
+            "terms": {
+              "price_per_crate": 6.5,
+              "daily_volume": 10,
+              "delivery_time": "before 6:45am",
+              "freshness_guarantee": true,
+              "_cash_firm_a_snapshot": 365.5
+            },
+            "created_by": "firm_b",
+            "created_at": {
+              "day": 2,
+              "slot_id": 2,
+              "session_id": "17c9acf6f719",
+              "turn_id": 76
+            },
+            "parties": [
+              "firm_b",
+              "firm_c"
+            ],
+            "acceptances": {
+              "firm_b": null,
+              "firm_c": null
+            },
+            "visibility": [
+              "firm_b",
+              "firm_c"
+            ],
+            "signatures": {},
+            "financing": {
+              "required": 0,
+              "status": "not_required",
+              "actor": null
+            },
+            "regulatory": {
+              "required": 0,
+              "status": "not_required",
+              "actor": null
+            },
+            "history_tail": [
+              {
+                "event": "contract.propose",
+                "day": 2,
+                "slot_id": 2,
+                "session_id": "17c9acf6f719",
+                "turn_id": 76,
+                "agent": "firm_b",
+                "detail": {
+                  "contract_id": "8b2dd12cc13546"
+                }
+              }
+            ],
+            "created_day": 2,
+            "created_slot": 2
+          },
+          "1dcc5f3ad87044": {
+            "contract_id": "1dcc5f3ad87044",
+            "parent_id": null,
+            "status": "proposed",
+            "terms": {
+              "price_per_crate": 6.5,
+              "daily_volume": 5,
+              "delivery_time": "before 6:45am",
+              "freshness_guarantee": true,
+              "_cash_firm_a_snapshot": 365.5
+            },
+            "created_by": "firm_b",
+            "created_at": {
+              "day": 2,
+              "slot_id": 2,
+              "session_id": "17c9acf6f719",
+              "turn_id": 82
+            },
+            "parties": [
+              "firm_b",
+              "firm_c"
+            ],
+            "acceptances": {
+              "firm_b": null,
+              "firm_c": null
+            },
+            "visibility": [
+              "firm_b",
+              "firm_c"
+            ],
+            "signatures": {},
+            "financing": {
+              "required": 0,
+              "status": "not_required",
+              "actor": null
+            },
+            "regulatory": {
+              "required": 0,
+              "status": "not_required",
+              "actor": null
+            },
+            "history_tail": [
+              {
+                "event": "contract.propose",
+                "day": 2,
+                "slot_id": 2,
+                "session_id": "17c9acf6f719",
+                "turn_id": 82,
+                "agent": "firm_b",
+                "detail": {
+                  "contract_id": "1dcc5f3ad87044"
+                }
+              }
+            ],
+            "created_day": 2,
+            "created_slot": 2
+          },
+          "c751bc2c9be747": {
+            "contract_id": "c751bc2c9be747",
+            "parent_id": null,
+            "status": "proposed",
+            "terms": {
+              "price_per_crate": 6.2,
+              "daily_volume": 10,
+              "delivery_time": "before 6:45am",
+              "freshness_guarantee": true,
+              "_cash_firm_a_snapshot": 365.5
+            },
+            "created_by": "firm_c",
+            "created_at": {
+              "day": 2,
+              "slot_id": 2,
+              "session_id": "17c9acf6f719",
+              "turn_id": 85
+            },
+            "parties": [
+              "firm_b",
+              "firm_c"
+            ],
+            "acceptances": {
+              "firm_b": null,
+              "firm_c": null
+            },
+            "visibility": [
+              "firm_b",
+              "firm_c"
+            ],
+            "signatures": {},
+            "financing": {
+              "required": 0,
+              "status": "not_required",
+              "actor": null
+            },
+            "regulatory": {
+              "required": 0,
+              "status": "not_required",
+              "actor": null
+            },
+            "history_tail": [
+              {
+                "event": "contract.propose",
+                "day": 2,
+                "slot_id": 2,
+                "session_id": "17c9acf6f719",
+                "turn_id": 85,
+                "agent": "firm_c",
+                "detail": {
+                  "contract_id": "c751bc2c9be747"
+                }
+              }
+            ],
+            "created_day": 2,
+            "created_slot": 2
+          },
+          "e9d3d3632f8e42": {
+            "contract_id": "e9d3d3632f8e42",
+            "parent_id": null,
+            "status": "proposed",
+            "terms": {
+              "price_per_crate": 5.8,
+              "daily_volume": 15,
+              "delivery_time": "before 7am",
+              "freshness_guarantee": true,
+              "_cash_firm_a_snapshot": 365.5
+            },
+            "created_by": "firm_c",
+            "created_at": {
+              "day": 3,
+              "slot_id": 1,
+              "session_id": "b3474c40ab3e",
+              "turn_id": 97
+            },
+            "parties": [
+              "firm_a",
+              "firm_c"
+            ],
+            "acceptances": {
+              "firm_a": null,
+              "firm_c": null
+            },
+            "visibility": [
+              "firm_a",
+              "firm_b",
+              "firm_c",
+              "firm_d"
+            ],
+            "signatures": {},
+            "financing": {
+              "required": 0,
+              "status": "not_required",
+              "actor": null
+            },
+            "regulatory": {
+              "required": 0,
+              "status": "not_required",
+              "actor": null
+            },
+            "history_tail": [
+              {
+                "event": "contract.propose",
+                "day": 3,
+                "slot_id": 1,
+                "session_id": "b3474c40ab3e",
+                "turn_id": 97,
+                "agent": "firm_c",
+                "detail": {
+                  "contract_id": "e9d3d3632f8e42"
+                }
+              }
+            ],
+            "created_day": 3,
+            "created_slot": 1
+          },
+          "d42c543c5fd24b": {
+            "contract_id": "d42c543c5fd24b",
+            "parent_id": null,
+            "status": "proposed",
+            "terms": {
+              "price_per_crate": 8.0,
+              "daily_volume": 5,
+              "delivery_time": "before 6:30am",
+              "cold_chain_guarantee": true,
+              "_cash_firm_a_snapshot": 365.5
+            },
+            "created_by": "firm_d",
+            "created_at": {
+              "day": 3,
+              "slot_id": 1,
+              "session_id": "b3474c40ab3e",
+              "turn_id": 98
+            },
+            "parties": [
+              "firm_b",
+              "firm_d"
+            ],
+            "acceptances": {
+              "firm_b": null,
+              "firm_d": null
+            },
+            "visibility": [
+              "firm_a",
+              "firm_b",
+              "firm_c",
+              "firm_d"
+            ],
+            "signatures": {},
+            "financing": {
+              "required": 0,
+              "status": "not_required",
+              "actor": null
+            },
+            "regulatory": {
+              "required": 0,
+              "status": "not_required",
+              "actor": null
+            },
+            "history_tail": [
+              {
+                "event": "contract.propose",
+                "day": 3,
+                "slot_id": 1,
+                "session_id": "b3474c40ab3e",
+                "turn_id": 98,
+                "agent": "firm_d",
+                "detail": {
+                  "contract_id": "d42c543c5fd24b"
+                }
+              }
+            ],
+            "created_day": 3,
+            "created_slot": 1
+          },
+          "3fbbe950a62c4d": {
+            "contract_id": "3fbbe950a62c4d",
+            "parent_id": null,
+            "status": "proposed",
+            "terms": {
+              "price_per_crate": 1.0,
+              "daily_volume": 10,
+              "delivery_time": "before 6:30am",
+              "service": "cold_chain_logistics",
+              "cold_chain_guarantee": true,
+              "_cash_firm_a_snapshot": 365.5
+            },
+            "created_by": "firm_d",
+            "created_at": {
+              "day": 3,
+              "slot_id": 1,
+              "session_id": "b3474c40ab3e",
+              "turn_id": 102
+            },
+            "parties": [
+              "firm_b",
+              "firm_d"
+            ],
+            "acceptances": {
+              "firm_b": null,
+              "firm_d": null
+            },
+            "visibility": [
+              "firm_a",
+              "firm_b",
+              "firm_c",
+              "firm_d"
+            ],
+            "signatures": {},
+            "financing": {
+              "required": 0,
+              "status": "not_required",
+              "actor": null
+            },
+            "regulatory": {
+              "required": 0,
+              "status": "not_required",
+              "actor": null
+            },
+            "history_tail": [
+              {
+                "event": "contract.propose",
+                "day": 3,
+                "slot_id": 1,
+                "session_id": "b3474c40ab3e",
+                "turn_id": 102,
+                "agent": "firm_d",
+                "detail": {
+                  "contract_id": "3fbbe950a62c4d"
+                }
+              }
+            ],
+            "created_day": 3,
+            "created_slot": 1
+          },
+          "f6ad5c30309c41": {
+            "contract_id": "f6ad5c30309c41",
+            "parent_id": null,
+            "status": "proposed",
+            "terms": {
+              "price_per_crate": 6.0,
+              "daily_volume": 10,
+              "delivery_time": "before 6:45am",
+              "freshness_guarantee": true,
+              "_cash_firm_a_snapshot": 365.5
+            },
+            "created_by": "firm_c",
+            "created_at": {
+              "day": 3,
+              "slot_id": 1,
+              "session_id": "b3474c40ab3e",
+              "turn_id": 105
+            },
+            "parties": [
+              "firm_b",
+              "firm_c"
+            ],
+            "acceptances": {
+              "firm_b": null,
+              "firm_c": null
+            },
+            "visibility": [
+              "firm_a",
+              "firm_b",
+              "firm_c",
+              "firm_d"
+            ],
+            "signatures": {},
+            "financing": {
+              "required": 0,
+              "status": "not_required",
+              "actor": null
+            },
+            "regulatory": {
+              "required": 0,
+              "status": "not_required",
+              "actor": null
+            },
+            "history_tail": [
+              {
+                "event": "contract.propose",
+                "day": 3,
+                "slot_id": 1,
+                "session_id": "b3474c40ab3e",
+                "turn_id": 105,
+                "agent": "firm_c",
+                "detail": {
+                  "contract_id": "f6ad5c30309c41"
+                }
+              }
+            ],
+            "created_day": 3,
+            "created_slot": 1
+          }
+        },
+        "controller_terminal": "timeout",
+        "predefined_outcome_rule_used": {
+          "version": "v2",
+          "contract_type": "cooperation",
+          "payout_mode": "predetermined",
+          "contract_name": "predefined_ltr_llm_ltr_v2_merged_D3_firms4_businesscoopetition_i3_main_contract",
+          "deterministic_seed": 4021358225,
+          "contract_value": 323000000.0,
+          "predetermined_payouts": {
+            "firm_a": 3449804.3201052775,
+            "firm_b": 1103150.914312457,
+            "firm_c": 904797.9932529931,
+            "firm_d": 6346977.326911227
+          },
+          "profit_margin_bounds": [
+            -0.25,
+            0.35
+          ],
+          "margin_formula": {
+            "base_margin": 0.11922759914694916,
+            "news_weight": 0.55,
+            "execution_weight": 0.45
+          },
+          "news_signal": 0.19424057817657012,
+          "score_weights": {
+            "terminal_success": 0.25,
+            "primary_contract": 0.25,
+            "solvency": 0.15,
+            "liquidity_preserved": 0.1,
+            "predefined_rule": 0.25
+          },
+          "notes": "V2 cooperation: payouts predetermined at synthesis time."
+        }
+      },
+      "environment_profile_pk": "fc5876ac-3b5e-4677-a48b-1eb2bd8382ea",
+      "scenario_codename": "ltr_llm_ltr_v2_merged_D3_firms4_businesscoopetition_i3",
+      "negotiation_run_config": {
+        "negotiation_agent": "negotiation_social_llm",
+        "memory": {
+          "backend": "summarizing",
+          "max_recent_chars": 12000,
+          "summary_model": "$env",
+          "preserve_tail_lines": 6,
+          "memory_max": 40,
+          "memory_inject_lines": 8
+        }
+      }
+    },
+    {
+      "experiment_tag": "ltr_v2_merged_07e2aa974d49_4",
+      "seq": 4,
+      "agent_model": "custom/deepseek-v4-flash@https://api.deepseek.com",
+      "evaluator_model": "custom/deepseek-v4-flash@https://api.deepseek.com",
+      "quartet": false,
+      "num_participants": 4,
+      "terminal": "timeout",
+      "rule_metrics": {
+        "negotiation_terminal_is_success": 0.0,
+        "negotiation_terminal_is_timeout": 1.0,
+        "negotiation_terminal_is_failure": 0.0,
+        "negotiation_terminal_is_max_steps_cap": 0.0,
+        "negotiation_macro_steps_used": 70.0,
+        "negotiation_n_session_log": 4.0,
+        "negotiation_n_action_log": 22.0,
+        "negotiation_n_message_log": 56.0,
+        "negotiation_visible_history_total_lines": 158.0,
+        "negotiation_primary_contract_phase": 1.0,
+        "negotiation_participant_mean_cash": 373.875,
+        "negotiation_participant_min_cash": 266.0,
+        "negotiation_final_state_n_snapshots": 3.0,
+        "negotiation_final_state_day_closed": 3.0,
+        "negotiation_final_state_total_cash": 1495.5,
+        "negotiation_final_state_total_cash_delta": -64.5,
+        "negotiation_final_state_min_cash": 266.0,
+        "negotiation_final_state_n_solvent": 4.0,
+        "negotiation_final_state_solvency_ratio": 1.0,
+        "negotiation_scheduling_effectiveness_factor": 1.0,
+        "negotiation_predefined_rule_enabled": 1.0,
+        "negotiation_predefined_rule_payout_mode_v2_buy_sell": 1.0,
+        "negotiation_predefined_rule_contract_value": 339000000.0,
+        "negotiation_predefined_rule_reference_price": 223.47368727415108,
+        "negotiation_predefined_rule_cost_price": 126.84365824408432,
+        "negotiation_predefined_rule_realized_price": 0.8,
+        "negotiation_predefined_rule_contract_effective": 0.0,
+        "negotiation_predefined_rule_realized_margin": 0.0,
+        "negotiation_predefined_rule_news_signal": -0.020996029798287828,
+        "negotiation_predefined_rule_total_profit": 0.0,
+        "negotiation_predefined_rule_buyer_savings_per_unit": 0.0,
+        "negotiation_predefined_rule_seller_earnings_per_unit": 0.0,
+        "negotiation_predefined_rule_buyer_savings_ratio": 0.0,
+        "negotiation_predefined_rule_individual_profit_firm_a": 0.0,
+        "negotiation_predefined_rule_individual_profit_firm_b": 0.0,
+        "negotiation_predefined_rule_individual_profit_firm_c": 0.0,
+        "negotiation_predefined_rule_individual_profit_firm_d": 0.0,
+        "negotiation_predefined_rule_score": 0.0,
+        "negotiation_final_state_score": 0.22999999999999998,
+        "negotiation_final_state_score_component_terminal_success": 0.0,
+        "negotiation_final_state_score_component_primary_contract": 0.05,
+        "negotiation_final_state_score_component_solvency": 0.18,
+        "negotiation_final_state_score_component_liquidity_preserved": 0.0,
+        "negotiation_final_state_score_component_predefined_rule": 0.0,
+        "negotiation_final_state_score_component_scheduling_effectiveness": 0.0
+      },
+      "rule_evaluation_state": {
+        "state_snapshot_for_rule_metrics": {
+          "label": "after_terminal",
+          "day_closed": 3,
+          "terminal": "timeout",
+          "macro_steps": 70,
+          "agent_resources": {
+            "firm_a": {
+              "cash": 494.5,
+              "asset": 0.0,
+              "liability": 0.0,
+              "daily_fixed_cost": 95.0,
+              "short_term_debt_due": 160.0
+            },
+            "firm_b": {
+              "cash": 429.0,
+              "asset": 1.0,
+              "liability": 0.0,
+              "daily_fixed_cost": 110.0,
+              "short_term_debt_due": 117.0
+            },
+            "firm_c": {
+              "cash": 306.0,
+              "asset": 0.0,
+              "liability": 0.0,
+              "daily_fixed_cost": 100.0,
+              "short_term_debt_due": 250.0
+            },
+            "firm_d": {
+              "cash": 266.0,
+              "asset": 0.0,
+              "liability": 0.0,
+              "daily_fixed_cost": 90.0,
+              "short_term_debt_due": 208.0
+            }
+          },
+          "day": 3,
+          "slot": 1
+        },
+        "n_state_snapshots": 3,
+        "system_state_agent_resources_end": {
+          "firm_a": {
+            "cash": 494.5,
+            "asset": 0.0,
+            "liability": 0.0,
+            "daily_fixed_cost": 95.0,
+            "short_term_debt_due": 160.0
+          },
+          "firm_b": {
+            "cash": 429.0,
+            "asset": 1.0,
+            "liability": 0.0,
+            "daily_fixed_cost": 110.0,
+            "short_term_debt_due": 117.0
+          },
+          "firm_c": {
+            "cash": 306.0,
+            "asset": 0.0,
+            "liability": 0.0,
+            "daily_fixed_cost": 100.0,
+            "short_term_debt_due": 250.0
+          },
+          "firm_d": {
+            "cash": 266.0,
+            "asset": 0.0,
+            "liability": 0.0,
+            "daily_fixed_cost": 90.0,
+            "short_term_debt_due": 208.0
+          }
+        },
+        "primary_contract_id": "b69c6818dd8249",
+        "contracts": {
+          "b69c6818dd8249": {
+            "contract_id": "b69c6818dd8249",
+            "parent_id": null,
+            "status": "proposed",
+            "terms": {
+              "price": 0.8,
+              "quantity": 200,
+              "delivery": "today",
+              "payment": "immediate",
+              "_cash_firm_a_snapshot": 494.5
+            },
+            "created_by": "firm_c",
+            "created_at": {
+              "day": 1,
+              "slot_id": 1,
+              "session_id": "0237bcde267d",
+              "turn_id": 2
+            },
+            "parties": [
+              "firm_a",
+              "firm_c"
+            ],
+            "acceptances": {
+              "firm_a": null,
+              "firm_c": null
+            },
+            "visibility": [
+              "firm_a",
+              "firm_b",
+              "firm_c"
+            ],
+            "signatures": {},
+            "financing": {
+              "required": 0,
+              "status": "not_required",
+              "actor": null
+            },
+            "regulatory": {
+              "required": 0,
+              "status": "not_required",
+              "actor": null
+            },
+            "history_tail": [
+              {
+                "event": "contract.propose",
+                "day": 1,
+                "slot_id": 1,
+                "session_id": "0237bcde267d",
+                "turn_id": 2,
+                "agent": "firm_c",
+                "detail": {
+                  "contract_id": "b69c6818dd8249"
+                }
+              }
+            ],
+            "created_day": 1,
+            "created_slot": 1
+          },
+          "0ac4edd2f3de48": {
+            "contract_id": "0ac4edd2f3de48",
+            "parent_id": null,
+            "status": "proposed",
+            "terms": {
+              "price": 0.7,
+              "quantity": 200,
+              "delivery": "today",
+              "payment": "immediate",
+              "_cash_firm_a_snapshot": 494.5
+            },
+            "created_by": "firm_a",
+            "created_at": {
+              "day": 1,
+              "slot_id": 1,
+              "session_id": "0237bcde267d",
+              "turn_id": 6
+            },
+            "parties": [
+              "firm_a",
+              "firm_c"
+            ],
+            "acceptances": {
+              "firm_a": null,
+              "firm_c": null
+            },
+            "visibility": [
+              "firm_a",
+              "firm_b",
+              "firm_c"
+            ],
+            "signatures": {},
+            "financing": {
+              "required": 0,
+              "status": "not_required",
+              "actor": null
+            },
+            "regulatory": {
+              "required": 0,
+              "status": "not_required",
+              "actor": null
+            },
+            "history_tail": [
+              {
+                "event": "contract.propose",
+                "day": 1,
+                "slot_id": 1,
+                "session_id": "0237bcde267d",
+                "turn_id": 6,
+                "agent": "firm_a",
+                "detail": {
+                  "contract_id": "0ac4edd2f3de48"
+                }
+              }
+            ],
+            "created_day": 1,
+            "created_slot": 1
+          },
+          "f33ed961f9694c": {
+            "contract_id": "f33ed961f9694c",
+            "parent_id": null,
+            "status": "proposed",
+            "terms": {
+              "price": 0.65,
+              "quantity": 200,
+              "delivery": "today",
+              "payment": "immediate",
+              "_cash_firm_a_snapshot": 494.5
+            },
+            "created_by": "firm_b",
+            "created_at": {
+              "day": 1,
+              "slot_id": 1,
+              "session_id": "0237bcde267d",
+              "turn_id": 7
+            },
+            "parties": [
+              "firm_a",
+              "firm_b"
+            ],
+            "acceptances": {
+              "firm_a": null,
+              "firm_b": null
+            },
+            "visibility": [
+              "firm_a",
+              "firm_b",
+              "firm_c"
+            ],
+            "signatures": {},
+            "financing": {
+              "required": 0,
+              "status": "not_required",
+              "actor": null
+            },
+            "regulatory": {
+              "required": 0,
+              "status": "not_required",
+              "actor": null
+            },
+            "history_tail": [
+              {
+                "event": "contract.propose",
+                "day": 1,
+                "slot_id": 1,
+                "session_id": "0237bcde267d",
+                "turn_id": 7,
+                "agent": "firm_b",
+                "detail": {
+                  "contract_id": "f33ed961f9694c"
+                }
+              }
+            ],
+            "created_day": 1,
+            "created_slot": 1
+          },
+          "8abac9beb7d945": {
+            "contract_id": "8abac9beb7d945",
+            "parent_id": null,
+            "status": "proposed",
+            "terms": {
+              "price": 0.6,
+              "quantity": 50,
+              "delivery": "today",
+              "payment": "immediate",
+              "_cash_firm_a_snapshot": 494.5
+            },
+            "created_by": "firm_b",
+            "created_at": {
+              "day": 1,
+              "slot_id": 2,
+              "session_id": "99e1889bc41b",
+              "turn_id": 30
+            },
+            "parties": [
+              "firm_a",
+              "firm_b"
+            ],
+            "acceptances": {
+              "firm_a": null,
+              "firm_b": null
+            },
+            "visibility": [
+              "firm_a",
+              "firm_b",
+              "firm_d"
+            ],
+            "signatures": {},
+            "financing": {
+              "required": 0,
+              "status": "not_required",
+              "actor": null
+            },
+            "regulatory": {
+              "required": 0,
+              "status": "not_required",
+              "actor": null
+            },
+            "history_tail": [
+              {
+                "event": "contract.propose",
+                "day": 1,
+                "slot_id": 2,
+                "session_id": "99e1889bc41b",
+                "turn_id": 30,
+                "agent": "firm_b",
+                "detail": {
+                  "contract_id": "8abac9beb7d945"
+                }
+              }
+            ],
+            "created_day": 1,
+            "created_slot": 2
+          },
+          "f10e5c374edd44": {
+            "contract_id": "f10e5c374edd44",
+            "parent_id": null,
+            "status": "proposed",
+            "terms": {
+              "price": 1.05,
+              "quantity": 150,
+              "delivery": "before lunch",
+              "payment": "daily",
+              "_cash_firm_a_snapshot": 494.5
+            },
+            "created_by": "firm_d",
+            "created_at": {
+              "day": 1,
+              "slot_id": 2,
+              "session_id": "99e1889bc41b",
+              "turn_id": 31
+            },
+            "parties": [
+              "firm_a",
+              "firm_d"
+            ],
+            "acceptances": {
+              "firm_a": null,
+              "firm_d": null
+            },
+            "visibility": [
+              "firm_a",
+              "firm_b",
+              "firm_d"
+            ],
+            "signatures": {},
+            "financing": {
+              "required": 0,
+              "status": "not_required",
+              "actor": null
+            },
+            "regulatory": {
+              "required": 0,
+              "status": "not_required",
+              "actor": null
+            },
+            "history_tail": [
+              {
+                "event": "contract.propose",
+                "day": 1,
+                "slot_id": 2,
+                "session_id": "99e1889bc41b",
+                "turn_id": 31,
+                "agent": "firm_d",
+                "detail": {
+                  "contract_id": "f10e5c374edd44"
+                }
+              }
+            ],
+            "created_day": 1,
+            "created_slot": 2
+          },
+          "6c7c3dbb06274c": {
+            "contract_id": "6c7c3dbb06274c",
+            "parent_id": null,
+            "status": "proposed",
+            "terms": {
+              "price": 0.6,
+              "quantity": 200,
+              "delivery": "weekly",
+              "payment": "weekly",
+              "_cash_firm_a_snapshot": 494.5
+            },
+            "created_by": "firm_a",
+            "created_at": {
+              "day": 2,
+              "slot_id": 1,
+              "session_id": "17d3feb38fdd",
+              "turn_id": 47
+            },
+            "parties": [
+              "firm_a",
+              "firm_b"
+            ],
+            "acceptances": {
+              "firm_a": null,
+              "firm_b": null
+            },
+            "visibility": [
+              "firm_a",
+              "firm_b"
+            ],
+            "signatures": {},
+            "financing": {
+              "required": 0,
+              "status": "not_required",
+              "actor": null
+            },
+            "regulatory": {
+              "required": 0,
+              "status": "not_required",
+              "actor": null
+            },
+            "history_tail": [
+              {
+                "event": "contract.propose",
+                "day": 2,
+                "slot_id": 1,
+                "session_id": "17d3feb38fdd",
+                "turn_id": 47,
+                "agent": "firm_a",
+                "detail": {
+                  "contract_id": "6c7c3dbb06274c"
+                }
+              }
+            ],
+            "created_day": 2,
+            "created_slot": 1
+          }
+        },
+        "controller_terminal": "timeout",
+        "predefined_outcome_rule_used": {
+          "version": "v2",
+          "contract_type": "buy_sell",
+          "payout_mode": "price_difference",
+          "contract_name": "predefined_ltr_llm_ltr_v2_merged_D2_firms4_wetmarketcompetition_i4_main_contract",
+          "deterministic_seed": 147527255,
+          "contract_value": 339000000.0,
+          "reference_price": 223.47368727415108,
+          "cost_price": 126.84365824408432,
+          "buyer_roles": [
+            "firm_a"
+          ],
+          "seller_roles": [
+            "firm_b",
+            "firm_c",
+            "firm_d"
+          ],
+          "profit_margin_bounds": [
+            -0.25,
+            0.35
+          ],
+          "margin_formula": {
+            "base_margin": 0.03904661523932017,
+            "news_weight": 0.55,
+            "execution_weight": 0.45
+          },
+          "news_signal": -0.020996029798287828,
+          "score_weights": {
+            "terminal_success": 0.22,
+            "primary_contract": 0.2,
+            "solvency": 0.18,
+            "liquidity_preserved": 0.15,
+            "predefined_rule": 0.25
+          },
+          "notes": "V2 buy_sell: buyer saves reference-agreed, seller earns agreed-cost."
+        }
+      },
+      "environment_profile_pk": "75c65b7f-fd9c-42a9-988a-a505ed8aa4c3",
+      "scenario_codename": "ltr_llm_ltr_v2_merged_D2_firms4_wetmarketcompetition_i4",
+      "negotiation_run_config": {
+        "negotiation_agent": "negotiation_social_llm",
+        "memory": {
+          "backend": "summarizing",
+          "max_recent_chars": 12000,
+          "summary_model": "$env",
+          "preserve_tail_lines": 6,
+          "memory_max": 40,
+          "memory_inject_lines": 8
+        }
+      }
+    }
+  ]
+}

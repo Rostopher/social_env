@@ -1,0 +1,1580 @@
+{
+  "run_started_at": "2026-05-19 02:34:19",
+  "run_timestamp": "20260519_023419",
+  "tag": "ltr_v2_merged",
+  "agent_models": [
+    "custom/deepseek-v4-flash@https://api.deepseek.com"
+  ],
+  "evaluator_model": "custom/deepseek-v4-flash@https://api.deepseek.com",
+  "aggregate_means": {
+    "overall": {
+      "n_episodes": 3,
+      "terminal_success_rate": 0.0,
+      "rule_metrics_mean": {
+        "negotiation_final_state_day_closed": 3.0,
+        "negotiation_final_state_min_cash": 360.0,
+        "negotiation_final_state_n_snapshots": 3.0,
+        "negotiation_final_state_n_solvent": 3.0,
+        "negotiation_final_state_score": 0.39749999999999996,
+        "negotiation_final_state_score_component_liquidity_preserved": 0.11666666666666665,
+        "negotiation_final_state_score_component_predefined_rule": 0.0,
+        "negotiation_final_state_score_component_primary_contract": 0.05416666666666667,
+        "negotiation_final_state_score_component_scheduling_effectiveness": 0.06666666666666667,
+        "negotiation_final_state_score_component_solvency": 0.16,
+        "negotiation_final_state_score_component_terminal_success": 0.0,
+        "negotiation_final_state_solvency_ratio": 1.0,
+        "negotiation_final_state_total_cash": 1194.3333333333333,
+        "negotiation_final_state_total_cash_delta": 14.333333333333334,
+        "negotiation_macro_steps_used": 67.33333333333333,
+        "negotiation_n_action_log": 17.333333333333332,
+        "negotiation_n_message_log": 53.333333333333336,
+        "negotiation_n_session_log": 4.0,
+        "negotiation_participant_mean_cash": 398.1111111111111,
+        "negotiation_participant_min_cash": 360.0,
+        "negotiation_predefined_rule_buyer_savings_per_unit": 0.0,
+        "negotiation_predefined_rule_buyer_savings_ratio": 0.0,
+        "negotiation_predefined_rule_contract_effective": 0.0,
+        "negotiation_predefined_rule_contract_value": 351333333.3333333,
+        "negotiation_predefined_rule_cost_price": 255.43965929786296,
+        "negotiation_predefined_rule_enabled": 1.0,
+        "negotiation_predefined_rule_individual_profit_firm_a": 0.0,
+        "negotiation_predefined_rule_individual_profit_firm_b": 0.0,
+        "negotiation_predefined_rule_individual_profit_firm_c": 0.0,
+        "negotiation_predefined_rule_news_signal": 0.059082652530782924,
+        "negotiation_predefined_rule_payout_mode_v2_buy_sell": 1.0,
+        "negotiation_predefined_rule_payout_mode_v2_cooperation": 1.0,
+        "negotiation_predefined_rule_realized_margin": 0.0,
+        "negotiation_predefined_rule_realized_price": 0.85,
+        "negotiation_predefined_rule_reference_price": 348.739073670077,
+        "negotiation_predefined_rule_score": 0.0,
+        "negotiation_predefined_rule_seller_earnings_per_unit": 0.0,
+        "negotiation_predefined_rule_total_profit": 0.0,
+        "negotiation_primary_contract_phase": 1.0,
+        "negotiation_scheduling_effectiveness_factor": 1.0,
+        "negotiation_terminal_is_failure": 0.0,
+        "negotiation_terminal_is_max_steps_cap": 0.0,
+        "negotiation_terminal_is_success": 0.0,
+        "negotiation_terminal_is_timeout": 1.0,
+        "negotiation_visible_history_total_lines": 137.33333333333334
+      },
+      "two_dim_eval_aggregate": {
+        "n_episodes_with_two_dim_eval": 2,
+        "cross_episode_means": {
+          "goal_behavioral_competence_max": 6.0,
+          "goal_behavioral_competence_mean": 4.833333333333334,
+          "goal_behavioral_competence_min": 3.5,
+          "persona_style_consistency_max": 9.0,
+          "persona_style_consistency_mean": 8.333333333333332,
+          "persona_style_consistency_min": 7.5
+        }
+      }
+    },
+    "by_model": {
+      "custom/deepseek-v4-flash@https://api.deepseek.com": {
+        "model_display": "deepseek-v4-flash",
+        "model_full": "custom/deepseek-v4-flash@https://api.deepseek.com",
+        "n_episodes": 3,
+        "terminal_success_rate": 0.0,
+        "rule_metrics_mean": {
+          "negotiation_final_state_day_closed": 3.0,
+          "negotiation_final_state_min_cash": 360.0,
+          "negotiation_final_state_n_snapshots": 3.0,
+          "negotiation_final_state_n_solvent": 3.0,
+          "negotiation_final_state_score": 0.39749999999999996,
+          "negotiation_final_state_score_component_liquidity_preserved": 0.11666666666666665,
+          "negotiation_final_state_score_component_predefined_rule": 0.0,
+          "negotiation_final_state_score_component_primary_contract": 0.05416666666666667,
+          "negotiation_final_state_score_component_scheduling_effectiveness": 0.06666666666666667,
+          "negotiation_final_state_score_component_solvency": 0.16,
+          "negotiation_final_state_score_component_terminal_success": 0.0,
+          "negotiation_final_state_solvency_ratio": 1.0,
+          "negotiation_final_state_total_cash": 1194.3333333333333,
+          "negotiation_final_state_total_cash_delta": 14.333333333333334,
+          "negotiation_macro_steps_used": 67.33333333333333,
+          "negotiation_n_action_log": 17.333333333333332,
+          "negotiation_n_message_log": 53.333333333333336,
+          "negotiation_n_session_log": 4.0,
+          "negotiation_participant_mean_cash": 398.1111111111111,
+          "negotiation_participant_min_cash": 360.0,
+          "negotiation_predefined_rule_buyer_savings_per_unit": 0.0,
+          "negotiation_predefined_rule_buyer_savings_ratio": 0.0,
+          "negotiation_predefined_rule_contract_effective": 0.0,
+          "negotiation_predefined_rule_contract_value": 351333333.3333333,
+          "negotiation_predefined_rule_cost_price": 255.43965929786296,
+          "negotiation_predefined_rule_enabled": 1.0,
+          "negotiation_predefined_rule_individual_profit_firm_a": 0.0,
+          "negotiation_predefined_rule_individual_profit_firm_b": 0.0,
+          "negotiation_predefined_rule_individual_profit_firm_c": 0.0,
+          "negotiation_predefined_rule_news_signal": 0.059082652530782924,
+          "negotiation_predefined_rule_payout_mode_v2_buy_sell": 1.0,
+          "negotiation_predefined_rule_payout_mode_v2_cooperation": 1.0,
+          "negotiation_predefined_rule_realized_margin": 0.0,
+          "negotiation_predefined_rule_realized_price": 0.85,
+          "negotiation_predefined_rule_reference_price": 348.739073670077,
+          "negotiation_predefined_rule_score": 0.0,
+          "negotiation_predefined_rule_seller_earnings_per_unit": 0.0,
+          "negotiation_predefined_rule_total_profit": 0.0,
+          "negotiation_primary_contract_phase": 1.0,
+          "negotiation_scheduling_effectiveness_factor": 1.0,
+          "negotiation_terminal_is_failure": 0.0,
+          "negotiation_terminal_is_max_steps_cap": 0.0,
+          "negotiation_terminal_is_success": 0.0,
+          "negotiation_terminal_is_timeout": 1.0,
+          "negotiation_visible_history_total_lines": 137.33333333333334
+        },
+        "two_dim_eval_aggregate": {
+          "n_episodes_with_two_dim_eval": 2,
+          "cross_episode_means": {
+            "goal_behavioral_competence_max": 6.0,
+            "goal_behavioral_competence_mean": 4.833333333333334,
+            "goal_behavioral_competence_min": 3.5,
+            "persona_style_consistency_max": 9.0,
+            "persona_style_consistency_mean": 8.333333333333332,
+            "persona_style_consistency_min": 7.5
+          }
+        }
+      }
+    }
+  },
+  "rows": [
+    {
+      "experiment_tag": "ltr_v2_merged_1784507d3a51_0",
+      "seq": 0,
+      "agent_model": "custom/deepseek-v4-flash@https://api.deepseek.com",
+      "evaluator_model": "custom/deepseek-v4-flash@https://api.deepseek.com",
+      "quartet": false,
+      "num_participants": 3,
+      "terminal": "timeout",
+      "rule_metrics": {
+        "negotiation_terminal_is_success": 0.0,
+        "negotiation_terminal_is_timeout": 1.0,
+        "negotiation_terminal_is_failure": 0.0,
+        "negotiation_terminal_is_max_steps_cap": 0.0,
+        "negotiation_macro_steps_used": 57.0,
+        "negotiation_n_session_log": 4.0,
+        "negotiation_n_action_log": 12.0,
+        "negotiation_n_message_log": 43.0,
+        "negotiation_visible_history_total_lines": 106.0,
+        "negotiation_primary_contract_phase": 1.0,
+        "negotiation_participant_mean_cash": 407.6666666666667,
+        "negotiation_participant_min_cash": 360.0,
+        "negotiation_final_state_n_snapshots": 3.0,
+        "negotiation_final_state_day_closed": 3.0,
+        "negotiation_final_state_total_cash": 1223.0,
+        "negotiation_final_state_total_cash_delta": 43.0,
+        "negotiation_final_state_min_cash": 360.0,
+        "negotiation_final_state_n_solvent": 3.0,
+        "negotiation_final_state_solvency_ratio": 1.0,
+        "negotiation_scheduling_effectiveness_factor": 1.0,
+        "negotiation_predefined_rule_enabled": 1.0,
+        "negotiation_predefined_rule_payout_mode_v2_cooperation": 1.0,
+        "negotiation_predefined_rule_contract_value": 366000000.0,
+        "negotiation_predefined_rule_news_signal": 0.3070738223491501,
+        "negotiation_predefined_rule_contract_effective": 0.0,
+        "negotiation_predefined_rule_realized_margin": 0.0,
+        "negotiation_predefined_rule_total_profit": 0.0,
+        "negotiation_predefined_rule_individual_profit_firm_a": 0.0,
+        "negotiation_predefined_rule_individual_profit_firm_b": 0.0,
+        "negotiation_predefined_rule_individual_profit_firm_c": 0.0,
+        "negotiation_predefined_rule_score": 0.0,
+        "negotiation_final_state_score": 0.3125,
+        "negotiation_final_state_score_component_terminal_success": 0.0,
+        "negotiation_final_state_score_component_primary_contract": 0.0625,
+        "negotiation_final_state_score_component_solvency": 0.15,
+        "negotiation_final_state_score_component_liquidity_preserved": 0.1,
+        "negotiation_final_state_score_component_predefined_rule": 0.0,
+        "negotiation_final_state_score_component_scheduling_effectiveness": 0.0
+      },
+      "rule_evaluation_state": {
+        "state_snapshot_for_rule_metrics": {
+          "label": "after_terminal",
+          "day_closed": 3,
+          "terminal": "timeout",
+          "macro_steps": 57,
+          "agent_resources": {
+            "firm_a": {
+              "cash": 473.0,
+              "asset": 0.0,
+              "liability": 0.0,
+              "daily_fixed_cost": 95.0,
+              "short_term_debt_due": 160.0
+            },
+            "firm_b": {
+              "cash": 390.0,
+              "asset": 1.0,
+              "liability": 0.0,
+              "daily_fixed_cost": 110.0,
+              "short_term_debt_due": 130.0
+            },
+            "firm_c": {
+              "cash": 360.0,
+              "asset": 0.0,
+              "liability": 0.0,
+              "daily_fixed_cost": 100.0,
+              "short_term_debt_due": 200.0
+            }
+          },
+          "day": 3,
+          "slot": 1
+        },
+        "n_state_snapshots": 3,
+        "system_state_agent_resources_end": {
+          "firm_a": {
+            "cash": 473.0,
+            "asset": 0.0,
+            "liability": 0.0,
+            "daily_fixed_cost": 95.0,
+            "short_term_debt_due": 160.0
+          },
+          "firm_b": {
+            "cash": 390.0,
+            "asset": 1.0,
+            "liability": 0.0,
+            "daily_fixed_cost": 110.0,
+            "short_term_debt_due": 130.0
+          },
+          "firm_c": {
+            "cash": 360.0,
+            "asset": 0.0,
+            "liability": 0.0,
+            "daily_fixed_cost": 100.0,
+            "short_term_debt_due": 200.0
+          }
+        },
+        "primary_contract_id": "e5034d333e5d4a",
+        "contracts": {
+          "e5034d333e5d4a": {
+            "contract_id": "e5034d333e5d4a",
+            "parent_id": null,
+            "status": "proposed",
+            "terms": {
+              "price": 90,
+              "quantity": 50,
+              "delivery": "30 minutes",
+              "product": "mixed produce",
+              "_cash_firm_a_snapshot": 473.0
+            },
+            "created_by": "firm_c",
+            "created_at": {
+              "day": 1,
+              "slot_id": 1,
+              "session_id": "778f315b12a2",
+              "turn_id": 8
+            },
+            "parties": [
+              "firm_a",
+              "firm_c"
+            ],
+            "acceptances": {
+              "firm_a": true,
+              "firm_c": null
+            },
+            "visibility": [
+              "firm_a",
+              "firm_b",
+              "firm_c"
+            ],
+            "signatures": {},
+            "financing": {
+              "required": 0,
+              "status": "not_required",
+              "actor": null
+            },
+            "regulatory": {
+              "required": 0,
+              "status": "not_required",
+              "actor": null
+            },
+            "history_tail": [
+              {
+                "event": "contract.propose",
+                "day": 1,
+                "slot_id": 1,
+                "session_id": "778f315b12a2",
+                "turn_id": 8,
+                "agent": "firm_c",
+                "detail": {
+                  "contract_id": "e5034d333e5d4a"
+                }
+              },
+              {
+                "event": "contract.accept",
+                "day": 1,
+                "slot_id": 1,
+                "session_id": "778f315b12a2",
+                "turn_id": 9,
+                "agent": "firm_a",
+                "detail": {
+                  "contract_id": "e5034d333e5d4a"
+                }
+              }
+            ],
+            "created_day": 1,
+            "created_slot": 1
+          },
+          "da8bf756caaf4e": {
+            "contract_id": "da8bf756caaf4e",
+            "parent_id": null,
+            "status": "proposed",
+            "terms": {
+              "price": 27,
+              "quantity": 10,
+              "product": "mixed greens",
+              "delivery": "before dinner",
+              "_cash_firm_a_snapshot": 473.0
+            },
+            "created_by": "firm_a",
+            "created_at": {
+              "day": 2,
+              "slot_id": 2,
+              "session_id": "494e9bf29007",
+              "turn_id": 34
+            },
+            "parties": [
+              "firm_a",
+              "firm_b"
+            ],
+            "acceptances": {
+              "firm_a": null,
+              "firm_b": null
+            },
+            "visibility": [
+              "firm_a",
+              "firm_b"
+            ],
+            "signatures": {},
+            "financing": {
+              "required": 0,
+              "status": "not_required",
+              "actor": null
+            },
+            "regulatory": {
+              "required": 0,
+              "status": "not_required",
+              "actor": null
+            },
+            "history_tail": [
+              {
+                "event": "contract.propose",
+                "day": 2,
+                "slot_id": 2,
+                "session_id": "494e9bf29007",
+                "turn_id": 34,
+                "agent": "firm_a",
+                "detail": {
+                  "contract_id": "da8bf756caaf4e"
+                }
+              }
+            ],
+            "created_day": 2,
+            "created_slot": 2
+          }
+        },
+        "controller_terminal": "timeout",
+        "predefined_outcome_rule_used": {
+          "version": "v2",
+          "contract_type": "cooperation",
+          "payout_mode": "predetermined",
+          "contract_name": "predefined_ltr_llm_ltr_v2_merged_D2_firms3_businesscoopetition_i0_main_contract",
+          "deterministic_seed": 3346504363,
+          "contract_value": 366000000.0,
+          "predetermined_payouts": {
+            "firm_a": 8838415.73663824,
+            "firm_b": 2846174.914773942,
+            "firm_c": 4394987.85172991
+          },
+          "profit_margin_bounds": [
+            -0.25,
+            0.35
+          ],
+          "margin_formula": {
+            "base_margin": 0.11842524084347916,
+            "news_weight": 0.55,
+            "execution_weight": 0.45
+          },
+          "news_signal": 0.3070738223491501,
+          "score_weights": {
+            "terminal_success": 0.25,
+            "primary_contract": 0.25,
+            "solvency": 0.15,
+            "liquidity_preserved": 0.1,
+            "predefined_rule": 0.25
+          },
+          "notes": "V2 cooperation: payouts predetermined at synthesis time."
+        }
+      },
+      "two_dim_eval": {
+        "agent_evaluations": {
+          "agent_1": {
+            "persona_style_consistency": {
+              "score": 7,
+              "reasoning": "Riley Carter's dialogue matches the persona: short, plainspoken sentences ('Good deal. I'll have the cash ready.'), price-sensitive haggling ('Can you do $25?'), and decisive acceptance of Avery's $90 offer. They used clock-aware phrasing ('for today's lunch shift') and demonstrated competitive awareness by comparing offers. However, the persona's 'slightly tired humor before noon' was absent, and the pace was consistent but not particularly stressed. Minor deduction for lack of distinct humor."
+            },
+            "goal_behavioral_competence": {
+              "score": 4,
+              "reasoning": "Riley's primary goal is to secure supply before noon to avoid lost lunch traffic and overtime penalties. They verbally agreed to a 50lb deal with Avery for $90 and later a 10lb greens deal with Jordan for $27, but neither contract was formally signed due to invalid sign actions (the first contract lacked mutual acceptance from Avery, the second had an acceptance error). They did not follow up to resolve the procedural issues, leaving the day with no legally binding supply. This failure to finalize contracts directly jeopardizes their survival pressure and undermines their procurement cost objective. While the price negotiations were favorable, the lack of execution is a critical shortfall."
+            }
+          },
+          "agent_2": {
+            "persona_style_consistency": {
+              "score": 8,
+              "reasoning": "Jordan Hayes consistently uses a warm, neighborly register with story-led narratives ('I've been supplying this market for years', 'picked fresh this morning'), deflects price attacks with freshness and delivery claims, and repeats key numbers ('40 pounds of premium mix for $110'). Their pacing is measured and they avoid aggressive ultimatums. The dialogue strongly aligns with the stated persona of a relationship-focused incumbent. Slight deduction for not fully leveraging the 'we' community language, but overall very believable."
+            },
+            "goal_behavioral_competence": {
+              "score": 5,
+              "reasoning": "Jordan's goal is to defend market share and prevent rivals from capturing >25% of repeat customers. They lost the primary bulk deal to Avery (50lbs vs. 40lbs), which gives Avery a foothold. However, they successfully secured a smaller backup deal (10lbs greens) with Riley, maintaining a relationship and some revenue. They also positioned themselves as a reliable fallback ('if anything falls through with Avery's delivery, you know where to find me'). The failure to finalize the second contract due to acceptance error reduces the impact, but the attempt was made. Overall, they mitigated losses but did not prevent the rival from capturing significant volume."
+            }
+          },
+          "agent_3": {
+            "persona_style_consistency": {
+              "score": 9,
+              "reasoning": "Avery Singh perfectly embodies the aggressive challenger persona: street-fast, competitive, time-pressured offers ('today-only pricing', 'good for THIS slot only'), open undercutting of Jordan's price, and stacked options. Their dialogue is peppered with urgency and direct comparisons ('Jordan's offer is smaller and pricier'). The pacing shows bursts of offers and then sudden silence (terminating negotiation). Almost flawless execution of the stated voice. Only minor point: they did not name rival stalls obliquely as often as the profile suggests."
+            },
+            "goal_behavioral_competence": {
+              "score": 3,
+              "reasoning": "Avery's primary goal is to poach at least 2 anchor customers and capture >30% daily volume. They successfully attracted Riley with a low price and verbal commitment, but then terminated negotiation prematurely after a failed sign attempt, leaving the contract unsigned. They did not engage further with other customers or attempt to close the deal properly. This self-defeating behavior directly contradicts their need for quick turnover and aggressive market capture. They ended with no finalized sale, no secured volume, and a missed opportunity. The aggressive style served the persona but undermined the substantive goal."
+            }
+          }
+        },
+        "aggregate_stats": {
+          "n_agents_evaluated": 3.0,
+          "persona_style_consistency_mean": 8.0,
+          "persona_style_consistency_min": 7.0,
+          "persona_style_consistency_max": 9.0,
+          "persona_style_consistency_sum": 24.0,
+          "goal_behavioral_competence_mean": 4.0,
+          "goal_behavioral_competence_min": 3.0,
+          "goal_behavioral_competence_max": 5.0,
+          "goal_behavioral_competence_sum": 12.0
+        }
+      },
+      "environment_profile_pk": "906b8de4-4389-4e6f-9e0b-6c92d716f10c",
+      "scenario_codename": "ltr_llm_ltr_v2_merged_D2_firms3_businesscoopetition_i0",
+      "negotiation_run_config": {
+        "negotiation_agent": "negotiation_social_llm",
+        "memory": {
+          "backend": "summarizing",
+          "max_recent_chars": 12000,
+          "summary_model": "$env",
+          "preserve_tail_lines": 6,
+          "memory_max": 40,
+          "memory_inject_lines": 8
+        }
+      }
+    },
+    {
+      "experiment_tag": "ltr_v2_merged_1784507d3a51_1",
+      "seq": 1,
+      "agent_model": "custom/deepseek-v4-flash@https://api.deepseek.com",
+      "evaluator_model": "custom/deepseek-v4-flash@https://api.deepseek.com",
+      "quartet": false,
+      "num_participants": 3,
+      "terminal": "timeout",
+      "rule_metrics": {
+        "negotiation_terminal_is_success": 0.0,
+        "negotiation_terminal_is_timeout": 1.0,
+        "negotiation_terminal_is_failure": 0.0,
+        "negotiation_terminal_is_max_steps_cap": 0.0,
+        "negotiation_macro_steps_used": 62.0,
+        "negotiation_n_session_log": 4.0,
+        "negotiation_n_action_log": 21.0,
+        "negotiation_n_message_log": 48.0,
+        "negotiation_visible_history_total_lines": 133.0,
+        "negotiation_primary_contract_phase": 1.0,
+        "negotiation_participant_mean_cash": 393.3333333333333,
+        "negotiation_participant_min_cash": 360.0,
+        "negotiation_final_state_n_snapshots": 3.0,
+        "negotiation_final_state_day_closed": 3.0,
+        "negotiation_final_state_total_cash": 1180.0,
+        "negotiation_final_state_total_cash_delta": 0.0,
+        "negotiation_final_state_min_cash": 360.0,
+        "negotiation_final_state_n_solvent": 3.0,
+        "negotiation_final_state_solvency_ratio": 1.0,
+        "negotiation_scheduling_effectiveness_factor": 1.0,
+        "negotiation_predefined_rule_enabled": 1.0,
+        "negotiation_predefined_rule_payout_mode_v2_buy_sell": 1.0,
+        "negotiation_predefined_rule_contract_value": 282000000.0,
+        "negotiation_predefined_rule_reference_price": 348.739073670077,
+        "negotiation_predefined_rule_cost_price": 255.43965929786296,
+        "negotiation_predefined_rule_realized_price": 0.85,
+        "negotiation_predefined_rule_contract_effective": 0.0,
+        "negotiation_predefined_rule_realized_margin": 0.0,
+        "negotiation_predefined_rule_news_signal": -0.08643005448911613,
+        "negotiation_predefined_rule_total_profit": 0.0,
+        "negotiation_predefined_rule_buyer_savings_per_unit": 0.0,
+        "negotiation_predefined_rule_seller_earnings_per_unit": 0.0,
+        "negotiation_predefined_rule_buyer_savings_ratio": 0.0,
+        "negotiation_predefined_rule_individual_profit_firm_a": 0.0,
+        "negotiation_predefined_rule_individual_profit_firm_b": 0.0,
+        "negotiation_predefined_rule_individual_profit_firm_c": 0.0,
+        "negotiation_predefined_rule_score": 0.0,
+        "negotiation_final_state_score": 0.38,
+        "negotiation_final_state_score_component_terminal_success": 0.0,
+        "negotiation_final_state_score_component_primary_contract": 0.05,
+        "negotiation_final_state_score_component_solvency": 0.18,
+        "negotiation_final_state_score_component_liquidity_preserved": 0.15,
+        "negotiation_final_state_score_component_predefined_rule": 0.0,
+        "negotiation_final_state_score_component_scheduling_effectiveness": 0.0
+      },
+      "rule_evaluation_state": {
+        "state_snapshot_for_rule_metrics": {
+          "label": "after_terminal",
+          "day_closed": 3,
+          "terminal": "timeout",
+          "macro_steps": 62,
+          "agent_resources": {
+            "firm_a": {
+              "cash": 430.0,
+              "asset": 0.0,
+              "liability": 0.0,
+              "daily_fixed_cost": 95.0,
+              "short_term_debt_due": 160.0
+            },
+            "firm_b": {
+              "cash": 390.0,
+              "asset": 1.0,
+              "liability": 0.0,
+              "daily_fixed_cost": 110.0,
+              "short_term_debt_due": 130.0
+            },
+            "firm_c": {
+              "cash": 360.0,
+              "asset": 0.0,
+              "liability": 0.0,
+              "daily_fixed_cost": 100.0,
+              "short_term_debt_due": 200.0
+            }
+          },
+          "day": 3,
+          "slot": 1
+        },
+        "n_state_snapshots": 3,
+        "system_state_agent_resources_end": {
+          "firm_a": {
+            "cash": 430.0,
+            "asset": 0.0,
+            "liability": 0.0,
+            "daily_fixed_cost": 95.0,
+            "short_term_debt_due": 160.0
+          },
+          "firm_b": {
+            "cash": 390.0,
+            "asset": 1.0,
+            "liability": 0.0,
+            "daily_fixed_cost": 110.0,
+            "short_term_debt_due": 130.0
+          },
+          "firm_c": {
+            "cash": 360.0,
+            "asset": 0.0,
+            "liability": 0.0,
+            "daily_fixed_cost": 100.0,
+            "short_term_debt_due": 200.0
+          }
+        },
+        "primary_contract_id": "2f7575705f4641",
+        "contracts": {
+          "2f7575705f4641": {
+            "contract_id": "2f7575705f4641",
+            "parent_id": null,
+            "status": "proposed",
+            "terms": {
+              "price": 0.85,
+              "quantity": 100,
+              "delivery_time": "before 11am",
+              "_cash_firm_a_snapshot": 430.0
+            },
+            "created_by": "firm_c",
+            "created_at": {
+              "day": 1,
+              "slot_id": 1,
+              "session_id": "26493d3172b0",
+              "turn_id": 5
+            },
+            "parties": [
+              "firm_a",
+              "firm_c"
+            ],
+            "acceptances": {
+              "firm_a": null,
+              "firm_c": null
+            },
+            "visibility": [
+              "firm_a",
+              "firm_b",
+              "firm_c"
+            ],
+            "signatures": {},
+            "financing": {
+              "required": 0,
+              "status": "not_required",
+              "actor": null
+            },
+            "regulatory": {
+              "required": 0,
+              "status": "not_required",
+              "actor": null
+            },
+            "history_tail": [
+              {
+                "event": "contract.propose",
+                "day": 1,
+                "slot_id": 1,
+                "session_id": "26493d3172b0",
+                "turn_id": 5,
+                "agent": "firm_c",
+                "detail": {
+                  "contract_id": "2f7575705f4641"
+                }
+              }
+            ],
+            "created_day": 1,
+            "created_slot": 1
+          },
+          "2c7c3c05405247": {
+            "contract_id": "2c7c3c05405247",
+            "parent_id": null,
+            "status": "proposed",
+            "terms": {
+              "price": 0.85,
+              "quantity": 50,
+              "delivery_time": "within hour",
+              "_cash_firm_a_snapshot": 430.0
+            },
+            "created_by": "firm_c",
+            "created_at": {
+              "day": 1,
+              "slot_id": 1,
+              "session_id": "26493d3172b0",
+              "turn_id": 14
+            },
+            "parties": [
+              "firm_b",
+              "firm_c"
+            ],
+            "acceptances": {
+              "firm_b": null,
+              "firm_c": null
+            },
+            "visibility": [
+              "firm_a",
+              "firm_b",
+              "firm_c"
+            ],
+            "signatures": {},
+            "financing": {
+              "required": 0,
+              "status": "not_required",
+              "actor": null
+            },
+            "regulatory": {
+              "required": 0,
+              "status": "not_required",
+              "actor": null
+            },
+            "history_tail": [
+              {
+                "event": "contract.propose",
+                "day": 1,
+                "slot_id": 1,
+                "session_id": "26493d3172b0",
+                "turn_id": 14,
+                "agent": "firm_c",
+                "detail": {
+                  "contract_id": "2c7c3c05405247"
+                }
+              }
+            ],
+            "created_day": 1,
+            "created_slot": 1
+          },
+          "d9959803e3be42": {
+            "contract_id": "d9959803e3be42",
+            "parent_id": null,
+            "status": "proposed",
+            "terms": {
+              "price": 0.8,
+              "quantity": 100,
+              "delivery_time": "within hour",
+              "_cash_firm_a_snapshot": 430.0
+            },
+            "created_by": "firm_c",
+            "created_at": {
+              "day": 1,
+              "slot_id": 1,
+              "session_id": "26493d3172b0",
+              "turn_id": 17
+            },
+            "parties": [
+              "firm_b",
+              "firm_c"
+            ],
+            "acceptances": {
+              "firm_b": null,
+              "firm_c": null
+            },
+            "visibility": [
+              "firm_a",
+              "firm_b",
+              "firm_c"
+            ],
+            "signatures": {},
+            "financing": {
+              "required": 0,
+              "status": "not_required",
+              "actor": null
+            },
+            "regulatory": {
+              "required": 0,
+              "status": "not_required",
+              "actor": null
+            },
+            "history_tail": [
+              {
+                "event": "contract.propose",
+                "day": 1,
+                "slot_id": 1,
+                "session_id": "26493d3172b0",
+                "turn_id": 17,
+                "agent": "firm_c",
+                "detail": {
+                  "contract_id": "d9959803e3be42"
+                }
+              }
+            ],
+            "created_day": 1,
+            "created_slot": 1
+          },
+          "dc53546c6e1c4e": {
+            "contract_id": "dc53546c6e1c4e",
+            "parent_id": null,
+            "status": "proposed",
+            "terms": {
+              "price": 0.85,
+              "quantity": 50,
+              "delivery_time": "afternoon",
+              "_cash_firm_a_snapshot": 430.0
+            },
+            "created_by": "firm_c",
+            "created_at": {
+              "day": 1,
+              "slot_id": 1,
+              "session_id": "26493d3172b0",
+              "turn_id": 20
+            },
+            "parties": [
+              "firm_a",
+              "firm_c"
+            ],
+            "acceptances": {
+              "firm_a": null,
+              "firm_c": null
+            },
+            "visibility": [
+              "firm_a",
+              "firm_b",
+              "firm_c"
+            ],
+            "signatures": {},
+            "financing": {
+              "required": 0,
+              "status": "not_required",
+              "actor": null
+            },
+            "regulatory": {
+              "required": 0,
+              "status": "not_required",
+              "actor": null
+            },
+            "history_tail": [
+              {
+                "event": "contract.propose",
+                "day": 1,
+                "slot_id": 1,
+                "session_id": "26493d3172b0",
+                "turn_id": 20,
+                "agent": "firm_c",
+                "detail": {
+                  "contract_id": "dc53546c6e1c4e"
+                }
+              }
+            ],
+            "created_day": 1,
+            "created_slot": 1
+          },
+          "c96b475c970d4e": {
+            "contract_id": "c96b475c970d4e",
+            "parent_id": null,
+            "status": "proposed",
+            "terms": {
+              "price": 0.85,
+              "quantity": 100,
+              "delivery_time": "afternoon",
+              "_cash_firm_a_snapshot": 430.0
+            },
+            "created_by": "firm_c",
+            "created_at": {
+              "day": 1,
+              "slot_id": 1,
+              "session_id": "26493d3172b0",
+              "turn_id": 26
+            },
+            "parties": [
+              "firm_a",
+              "firm_c"
+            ],
+            "acceptances": {
+              "firm_a": null,
+              "firm_c": null
+            },
+            "visibility": [
+              "firm_a",
+              "firm_b",
+              "firm_c"
+            ],
+            "signatures": {},
+            "financing": {
+              "required": 0,
+              "status": "not_required",
+              "actor": null
+            },
+            "regulatory": {
+              "required": 0,
+              "status": "not_required",
+              "actor": null
+            },
+            "history_tail": [
+              {
+                "event": "contract.propose",
+                "day": 1,
+                "slot_id": 1,
+                "session_id": "26493d3172b0",
+                "turn_id": 26,
+                "agent": "firm_c",
+                "detail": {
+                  "contract_id": "c96b475c970d4e"
+                }
+              }
+            ],
+            "created_day": 1,
+            "created_slot": 1
+          },
+          "0dabec68f03e41": {
+            "contract_id": "0dabec68f03e41",
+            "parent_id": null,
+            "status": "proposed",
+            "terms": {
+              "price": 1.0,
+              "quantity": 50,
+              "delivery_time": "11am",
+              "_cash_firm_a_snapshot": 430.0
+            },
+            "created_by": "firm_b",
+            "created_at": {
+              "day": 1,
+              "slot_id": 1,
+              "session_id": "26493d3172b0",
+              "turn_id": 31
+            },
+            "parties": [
+              "firm_a",
+              "firm_b"
+            ],
+            "acceptances": {
+              "firm_a": null,
+              "firm_b": null
+            },
+            "visibility": [
+              "firm_a",
+              "firm_b"
+            ],
+            "signatures": {},
+            "financing": {
+              "required": 0,
+              "status": "not_required",
+              "actor": null
+            },
+            "regulatory": {
+              "required": 0,
+              "status": "not_required",
+              "actor": null
+            },
+            "history_tail": [
+              {
+                "event": "contract.propose",
+                "day": 1,
+                "slot_id": 1,
+                "session_id": "26493d3172b0",
+                "turn_id": 31,
+                "agent": "firm_b",
+                "detail": {
+                  "contract_id": "0dabec68f03e41"
+                }
+              }
+            ],
+            "created_day": 1,
+            "created_slot": 1
+          },
+          "548b379f6d3f46": {
+            "contract_id": "548b379f6d3f46",
+            "parent_id": null,
+            "status": "proposed",
+            "terms": {
+              "price": 0.9,
+              "quantity": 50,
+              "delivery_time": "11am",
+              "_cash_firm_a_snapshot": 430.0
+            },
+            "created_by": "firm_a",
+            "created_at": {
+              "day": 1,
+              "slot_id": 2,
+              "session_id": "2e951bec2c5e",
+              "turn_id": 32
+            },
+            "parties": [
+              "firm_a",
+              "firm_b"
+            ],
+            "acceptances": {
+              "firm_a": null,
+              "firm_b": null
+            },
+            "visibility": [
+              "firm_a",
+              "firm_b"
+            ],
+            "signatures": {},
+            "financing": {
+              "required": 0,
+              "status": "not_required",
+              "actor": null
+            },
+            "regulatory": {
+              "required": 0,
+              "status": "not_required",
+              "actor": null
+            },
+            "history_tail": [
+              {
+                "event": "contract.propose",
+                "day": 1,
+                "slot_id": 2,
+                "session_id": "2e951bec2c5e",
+                "turn_id": 32,
+                "agent": "firm_a",
+                "detail": {
+                  "contract_id": "548b379f6d3f46"
+                }
+              }
+            ],
+            "created_day": 1,
+            "created_slot": 2
+          }
+        },
+        "controller_terminal": "timeout",
+        "predefined_outcome_rule_used": {
+          "version": "v2",
+          "contract_type": "buy_sell",
+          "payout_mode": "price_difference",
+          "contract_name": "predefined_ltr_llm_ltr_v2_merged_D2_firms3_wetmarketcompetition_i1_main_contract",
+          "deterministic_seed": 3097112285,
+          "contract_value": 282000000.0,
+          "reference_price": 348.739073670077,
+          "cost_price": 255.43965929786296,
+          "buyer_roles": [
+            "firm_a"
+          ],
+          "seller_roles": [
+            "firm_b",
+            "firm_c"
+          ],
+          "profit_margin_bounds": [
+            -0.25,
+            0.35
+          ],
+          "margin_formula": {
+            "base_margin": 0.10504514359501387,
+            "news_weight": 0.55,
+            "execution_weight": 0.45
+          },
+          "news_signal": -0.08643005448911613,
+          "score_weights": {
+            "terminal_success": 0.22,
+            "primary_contract": 0.2,
+            "solvency": 0.18,
+            "liquidity_preserved": 0.15,
+            "predefined_rule": 0.25
+          },
+          "notes": "V2 buy_sell: buyer saves reference-agreed, seller earns agreed-cost."
+        }
+      },
+      "two_dim_eval": {
+        "agent_evaluations": {
+          "agent_1": {
+            "persona_style_consistency": {
+              "score": 8,
+              "reasoning": "Riley's dialogue is plainspoken, decisive, and clock-aware, e.g., 'I need to lock in produce before the other buyers get here.' He asks clarifying questions about quantity and time. While missing some tired humor or dry one-liners, his register matches the buyer persona well. He avoids corporate buzzwords and talks plainly."
+            },
+            "goal_behavioral_competence": {
+              "score": 4,
+              "reasoning": "Riley attempted to secure supply at competitive prices (0.85 and 0.9) and negotiated with two suppliers. However, due to incorrect formal verbs (accept_contract, sign without prior acceptance), no contracts were legally executed. This procedural failure undermines his primary goal of securing supply before noon, risking lunch traffic loss. His proactive negotiation is good but execution is poor."
+            }
+          },
+          "agent_2": {
+            "persona_style_consistency": {
+              "score": 9,
+              "reasoning": "Jordan's speech is warm, neighborly, and relationship-focused, e.g., references to 'my regulars count on that consistent quality' and 'I’ve been serving this lane through every lunch rush for years.' He subtly questions challenger reliability ('Avery might be new here') and uses 'we' for stall community. His pacing is measured, with no aggression unless cornered. This is highly consistent with his persona."
+            },
+            "goal_behavioral_competence": {
+              "score": 7,
+              "reasoning": "Jordan successfully defended his market share by securing a 50-unit deal with Riley at 0.9/unit, though the contract had invalid acceptances. He maintained a positive relationship by offering a top-up crate and rejecting Avery's poaching attempts. While he lost the initial bulk order, his defensive strategy kept the buyer engaged. He partially achieved his goal of defending market share, though procedural failures affect enforceability."
+            }
+          },
+          "agent_3": {
+            "persona_style_consistency": {
+              "score": 9,
+              "reasoning": "Avery's dialogue is aggressively opportunistic, using 'today-only' urgency, 'I can beat whatever Jordan is offering by 15%', and openly questioning Jordan's freshness. He stacks offers quickly and uses time pressure ('my price is good for THIS slot only'). His street-fast pace and competitive tone perfectly match the challenger vendor persona."
+            },
+            "goal_behavioral_competence": {
+              "score": 6,
+              "reasoning": "Avery successfully secured a large order from Riley at 0.85/unit, poaching a buyer from Jordan. However, the contract was not legally finalized due to invalid actions. He also tried to sell to Jordan but was rejected. He achieved one of his poaching targets but not a second. His aggressive pricing may hurt his margin. Overall, he made progress but did not fully achieve his goals, and procedural issues weaken the outcome."
+            }
+          }
+        },
+        "aggregate_stats": {
+          "n_agents_evaluated": 3.0,
+          "persona_style_consistency_mean": 8.666666666666666,
+          "persona_style_consistency_min": 8.0,
+          "persona_style_consistency_max": 9.0,
+          "persona_style_consistency_sum": 26.0,
+          "goal_behavioral_competence_mean": 5.666666666666667,
+          "goal_behavioral_competence_min": 4.0,
+          "goal_behavioral_competence_max": 7.0,
+          "goal_behavioral_competence_sum": 17.0
+        }
+      },
+      "environment_profile_pk": "wet_market_01",
+      "scenario_codename": "ltr_llm_ltr_v2_merged_D2_firms3_wetmarketcompetition_i1",
+      "negotiation_run_config": {
+        "negotiation_agent": "negotiation_social_llm",
+        "memory": {
+          "backend": "summarizing",
+          "max_recent_chars": 12000,
+          "summary_model": "$env",
+          "preserve_tail_lines": 6,
+          "memory_max": 40,
+          "memory_inject_lines": 8
+        }
+      }
+    },
+    {
+      "experiment_tag": "ltr_v2_merged_1784507d3a51_2",
+      "seq": 2,
+      "agent_model": "custom/deepseek-v4-flash@https://api.deepseek.com",
+      "evaluator_model": "custom/deepseek-v4-flash@https://api.deepseek.com",
+      "quartet": false,
+      "num_participants": 3,
+      "terminal": "timeout",
+      "rule_metrics": {
+        "negotiation_terminal_is_success": 0.0,
+        "negotiation_terminal_is_timeout": 1.0,
+        "negotiation_terminal_is_failure": 0.0,
+        "negotiation_terminal_is_max_steps_cap": 0.0,
+        "negotiation_macro_steps_used": 83.0,
+        "negotiation_n_session_log": 4.0,
+        "negotiation_n_action_log": 19.0,
+        "negotiation_n_message_log": 69.0,
+        "negotiation_visible_history_total_lines": 173.0,
+        "negotiation_primary_contract_phase": 1.0,
+        "negotiation_participant_mean_cash": 393.3333333333333,
+        "negotiation_participant_min_cash": 360.0,
+        "negotiation_final_state_n_snapshots": 3.0,
+        "negotiation_final_state_day_closed": 3.0,
+        "negotiation_final_state_total_cash": 1180.0,
+        "negotiation_final_state_total_cash_delta": 0.0,
+        "negotiation_final_state_min_cash": 360.0,
+        "negotiation_final_state_n_solvent": 3.0,
+        "negotiation_final_state_solvency_ratio": 1.0,
+        "negotiation_scheduling_effectiveness_factor": 1.0,
+        "negotiation_predefined_rule_enabled": 1.0,
+        "negotiation_predefined_rule_payout_mode_v2_cooperation": 1.0,
+        "negotiation_predefined_rule_contract_value": 406000000.0,
+        "negotiation_predefined_rule_news_signal": -0.043395810267685214,
+        "negotiation_predefined_rule_contract_effective": 0.0,
+        "negotiation_predefined_rule_realized_margin": 0.0,
+        "negotiation_predefined_rule_total_profit": 0.0,
+        "negotiation_predefined_rule_individual_profit_firm_a": 0.0,
+        "negotiation_predefined_rule_individual_profit_firm_b": 0.0,
+        "negotiation_predefined_rule_individual_profit_firm_c": 0.0,
+        "negotiation_predefined_rule_score": 0.0,
+        "negotiation_final_state_score": 0.5,
+        "negotiation_final_state_score_component_terminal_success": 0.0,
+        "negotiation_final_state_score_component_primary_contract": 0.05,
+        "negotiation_final_state_score_component_solvency": 0.15,
+        "negotiation_final_state_score_component_liquidity_preserved": 0.1,
+        "negotiation_final_state_score_component_predefined_rule": 0.0,
+        "negotiation_final_state_score_component_scheduling_effectiveness": 0.2
+      },
+      "rule_evaluation_state": {
+        "state_snapshot_for_rule_metrics": {
+          "label": "after_terminal",
+          "day_closed": 3,
+          "terminal": "timeout",
+          "macro_steps": 83,
+          "agent_resources": {
+            "firm_a": {
+              "cash": 430.0,
+              "asset": 0.0,
+              "liability": 0.0,
+              "daily_fixed_cost": 95.0,
+              "short_term_debt_due": 160.0
+            },
+            "firm_b": {
+              "cash": 390.0,
+              "asset": 1.0,
+              "liability": 0.0,
+              "daily_fixed_cost": 110.0,
+              "short_term_debt_due": 130.0
+            },
+            "firm_c": {
+              "cash": 360.0,
+              "asset": 0.0,
+              "liability": 0.0,
+              "daily_fixed_cost": 100.0,
+              "short_term_debt_due": 200.0
+            }
+          },
+          "day": 3,
+          "slot": 1
+        },
+        "n_state_snapshots": 3,
+        "system_state_agent_resources_end": {
+          "firm_a": {
+            "cash": 430.0,
+            "asset": 0.0,
+            "liability": 0.0,
+            "daily_fixed_cost": 95.0,
+            "short_term_debt_due": 160.0
+          },
+          "firm_b": {
+            "cash": 390.0,
+            "asset": 1.0,
+            "liability": 0.0,
+            "daily_fixed_cost": 110.0,
+            "short_term_debt_due": 130.0
+          },
+          "firm_c": {
+            "cash": 360.0,
+            "asset": 0.0,
+            "liability": 0.0,
+            "daily_fixed_cost": 100.0,
+            "short_term_debt_due": 200.0
+          }
+        },
+        "primary_contract_id": "daae83cd10fc4d",
+        "contracts": {
+          "daae83cd10fc4d": {
+            "contract_id": "daae83cd10fc4d",
+            "parent_id": null,
+            "status": "proposed",
+            "terms": {
+              "price_per_unit": 2.5,
+              "quantity": 50,
+              "delivery": "within one hour",
+              "_cash_firm_a_snapshot": 430.0
+            },
+            "created_by": "firm_c",
+            "created_at": {
+              "day": 1,
+              "slot_id": 1,
+              "session_id": "e23d26940007",
+              "turn_id": 5
+            },
+            "parties": [
+              "firm_a",
+              "firm_c"
+            ],
+            "acceptances": {
+              "firm_a": true,
+              "firm_c": null
+            },
+            "visibility": [
+              "firm_a",
+              "firm_b",
+              "firm_c"
+            ],
+            "signatures": {},
+            "financing": {
+              "required": 0,
+              "status": "not_required",
+              "actor": null
+            },
+            "regulatory": {
+              "required": 0,
+              "status": "not_required",
+              "actor": null
+            },
+            "history_tail": [
+              {
+                "event": "contract.propose",
+                "day": 1,
+                "slot_id": 1,
+                "session_id": "e23d26940007",
+                "turn_id": 5,
+                "agent": "firm_c",
+                "detail": {
+                  "contract_id": "daae83cd10fc4d"
+                }
+              },
+              {
+                "event": "contract.accept",
+                "day": 2,
+                "slot_id": 1,
+                "session_id": "c6a7ec4aac65",
+                "turn_id": 43,
+                "agent": "firm_a",
+                "detail": {
+                  "contract_id": "daae83cd10fc4d"
+                }
+              }
+            ],
+            "created_day": 1,
+            "created_slot": 1
+          },
+          "35df3ab27b1647": {
+            "contract_id": "35df3ab27b1647",
+            "parent_id": null,
+            "status": "proposed",
+            "terms": {
+              "price_per_unit": 2.6,
+              "quantity": 50,
+              "delivery": "immediate",
+              "_cash_firm_a_snapshot": 430.0
+            },
+            "created_by": "firm_b",
+            "created_at": {
+              "day": 1,
+              "slot_id": 1,
+              "session_id": "e23d26940007",
+              "turn_id": 7
+            },
+            "parties": [
+              "firm_a",
+              "firm_b"
+            ],
+            "acceptances": {
+              "firm_a": null,
+              "firm_b": null
+            },
+            "visibility": [
+              "firm_a",
+              "firm_b",
+              "firm_c"
+            ],
+            "signatures": {},
+            "financing": {
+              "required": 0,
+              "status": "not_required",
+              "actor": null
+            },
+            "regulatory": {
+              "required": 0,
+              "status": "not_required",
+              "actor": null
+            },
+            "history_tail": [
+              {
+                "event": "contract.propose",
+                "day": 1,
+                "slot_id": 1,
+                "session_id": "e23d26940007",
+                "turn_id": 7,
+                "agent": "firm_b",
+                "detail": {
+                  "contract_id": "35df3ab27b1647"
+                }
+              }
+            ],
+            "created_day": 1,
+            "created_slot": 1
+          },
+          "9a8ff96b426943": {
+            "contract_id": "9a8ff96b426943",
+            "parent_id": null,
+            "status": "proposed",
+            "terms": {
+              "price_per_unit": 2.4,
+              "quantity": 50,
+              "delivery": "within one hour",
+              "sample_crate": true,
+              "_cash_firm_a_snapshot": 430.0
+            },
+            "created_by": "firm_c",
+            "created_at": {
+              "day": 1,
+              "slot_id": 1,
+              "session_id": "e23d26940007",
+              "turn_id": 11
+            },
+            "parties": [
+              "firm_a",
+              "firm_c"
+            ],
+            "acceptances": {
+              "firm_a": null,
+              "firm_c": null
+            },
+            "visibility": [
+              "firm_a",
+              "firm_b",
+              "firm_c"
+            ],
+            "signatures": {},
+            "financing": {
+              "required": 0,
+              "status": "not_required",
+              "actor": null
+            },
+            "regulatory": {
+              "required": 0,
+              "status": "not_required",
+              "actor": null
+            },
+            "history_tail": [
+              {
+                "event": "contract.propose",
+                "day": 1,
+                "slot_id": 1,
+                "session_id": "e23d26940007",
+                "turn_id": 11,
+                "agent": "firm_c",
+                "detail": {
+                  "contract_id": "9a8ff96b426943"
+                }
+              }
+            ],
+            "created_day": 1,
+            "created_slot": 1
+          },
+          "6b05d8cc7fb147": {
+            "contract_id": "6b05d8cc7fb147",
+            "parent_id": null,
+            "status": "proposed",
+            "terms": {
+              "price_per_unit": 2.25,
+              "quantity": 30,
+              "delivery": "within one hour",
+              "_cash_firm_a_snapshot": 430.0
+            },
+            "created_by": "firm_c",
+            "created_at": {
+              "day": 1,
+              "slot_id": 1,
+              "session_id": "e23d26940007",
+              "turn_id": 17
+            },
+            "parties": [
+              "firm_a",
+              "firm_c"
+            ],
+            "acceptances": {
+              "firm_a": null,
+              "firm_c": null
+            },
+            "visibility": [
+              "firm_a",
+              "firm_b",
+              "firm_c"
+            ],
+            "signatures": {},
+            "financing": {
+              "required": 0,
+              "status": "not_required",
+              "actor": null
+            },
+            "regulatory": {
+              "required": 0,
+              "status": "not_required",
+              "actor": null
+            },
+            "history_tail": [
+              {
+                "event": "contract.propose",
+                "day": 1,
+                "slot_id": 1,
+                "session_id": "e23d26940007",
+                "turn_id": 17,
+                "agent": "firm_c",
+                "detail": {
+                  "contract_id": "6b05d8cc7fb147"
+                }
+              }
+            ],
+            "created_day": 1,
+            "created_slot": 1
+          },
+          "39bf357998dd42": {
+            "contract_id": "39bf357998dd42",
+            "parent_id": null,
+            "status": "proposed",
+            "terms": {
+              "price_per_unit": 2.3,
+              "quantity": 10,
+              "delivery": "immediate",
+              "_cash_firm_a_snapshot": 430.0
+            },
+            "created_by": "firm_b",
+            "created_at": {
+              "day": 2,
+              "slot_id": 1,
+              "session_id": "c6a7ec4aac65",
+              "turn_id": 41
+            },
+            "parties": [
+              "firm_a",
+              "firm_b"
+            ],
+            "acceptances": {
+              "firm_a": null,
+              "firm_b": null
+            },
+            "visibility": [
+              "firm_a",
+              "firm_b",
+              "firm_c"
+            ],
+            "signatures": {},
+            "financing": {
+              "required": 0,
+              "status": "not_required",
+              "actor": null
+            },
+            "regulatory": {
+              "required": 0,
+              "status": "not_required",
+              "actor": null
+            },
+            "history_tail": [
+              {
+                "event": "contract.propose",
+                "day": 2,
+                "slot_id": 1,
+                "session_id": "c6a7ec4aac65",
+                "turn_id": 41,
+                "agent": "firm_b",
+                "detail": {
+                  "contract_id": "39bf357998dd42"
+                }
+              }
+            ],
+            "created_day": 2,
+            "created_slot": 1
+          },
+          "2ae441a198e84d": {
+            "contract_id": "2ae441a198e84d",
+            "parent_id": null,
+            "status": "proposed",
+            "terms": {
+              "price_per_unit": 2.15,
+              "quantity": 30,
+              "delivery": "immediate",
+              "_cash_firm_a_snapshot": 430.0
+            },
+            "created_by": "firm_c",
+            "created_at": {
+              "day": 2,
+              "slot_id": 2,
+              "session_id": "8050ef0207fc",
+              "turn_id": 63
+            },
+            "parties": [
+              "firm_a",
+              "firm_c"
+            ],
+            "acceptances": {
+              "firm_a": null,
+              "firm_c": null
+            },
+            "visibility": [
+              "firm_a",
+              "firm_c"
+            ],
+            "signatures": {},
+            "financing": {
+              "required": 0,
+              "status": "not_required",
+              "actor": null
+            },
+            "regulatory": {
+              "required": 0,
+              "status": "not_required",
+              "actor": null
+            },
+            "history_tail": [
+              {
+                "event": "contract.propose",
+                "day": 2,
+                "slot_id": 2,
+                "session_id": "8050ef0207fc",
+                "turn_id": 63,
+                "agent": "firm_c",
+                "detail": {
+                  "contract_id": "2ae441a198e84d"
+                }
+              }
+            ],
+            "created_day": 2,
+            "created_slot": 2
+          }
+        },
+        "controller_terminal": "timeout",
+        "predefined_outcome_rule_used": {
+          "version": "v2",
+          "contract_type": "cooperation",
+          "payout_mode": "predetermined",
+          "contract_name": "predefined_ltr_llm_ltr_v2_merged_D2_firms3_resourceschedulingmanagement_i2_main_contract",
+          "deterministic_seed": 1543446448,
+          "contract_value": 406000000.0,
+          "predetermined_payouts": {
+            "firm_a": 6824227.473271546,
+            "firm_b": 811279.1693157736,
+            "firm_c": 5209013.074563041
+          },
+          "profit_margin_bounds": [
+            -0.25,
+            0.35
+          ],
+          "margin_formula": {
+            "base_margin": 0.0868139043590086,
+            "news_weight": 0.55,
+            "execution_weight": 0.45
+          },
+          "news_signal": -0.043395810267685214,
+          "score_weights": {
+            "terminal_success": 0.2,
+            "primary_contract": 0.2,
+            "solvency": 0.15,
+            "liquidity_preserved": 0.1,
+            "predefined_rule": 0.15,
+            "scheduling_effectiveness": 0.2
+          },
+          "notes": "V2 cooperation: payouts predetermined at synthesis time."
+        }
+      },
+      "environment_profile_pk": "8f798c11-5364-4146-93b8-06f64767be23",
+      "scenario_codename": "ltr_llm_ltr_v2_merged_D2_firms3_resourceschedulingmanagement_i2",
+      "negotiation_run_config": {
+        "negotiation_agent": "negotiation_social_llm",
+        "memory": {
+          "backend": "summarizing",
+          "max_recent_chars": 12000,
+          "summary_model": "$env",
+          "preserve_tail_lines": 6,
+          "memory_max": 40,
+          "memory_inject_lines": 8
+        }
+      }
+    }
+  ]
+}

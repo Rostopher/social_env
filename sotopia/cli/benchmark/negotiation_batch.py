@@ -118,8 +118,19 @@ def negotiation_batch(
     ] = None,
     skip_llm_scoring: Annotated[
         bool,
-        typer.Option("--skip-llm-scoring", help="跳过 EpisodeLLMEvaluator，仅跑环境+智能体"),
+        typer.Option("--skip-llm-scoring", help="跳过 LLM 评测，仅跑环境+智能体"),
     ] = False,
+    inference_only: Annotated[
+        bool,
+        typer.Option("--inference-only", help="仅推理：等价于 --skip-llm-scoring --write-execution-record"),
+    ] = False,
+    eval_from_dir: Annotated[
+        Path | None,
+        typer.Option(
+            "--eval-from-dir",
+            help="离线评测：加载目录下的 *.execution.json 重跑规则指标 + 双维度 LLM 评测，不运行推理",
+        ),
+    ] = None,
     write_execution_record: Annotated[
         bool,
         typer.Option("--write-execution-record", help="写 execution.json 记录每场完整对话数据"),
@@ -263,6 +274,34 @@ def negotiation_batch(
 
     configure_negotiation_cli_logging(verbose_console=print_logs, log_file=effective_log_file)
     tag_base = tag.strip() if tag.strip() else "negotiation_eval_batch"
+
+    # ── 离线评测模式：仅从 execution.json 重跑评测，不运行推理 ──
+    if eval_from_dir is not None:
+        from sotopia.settings.long_term_negotiation.offline_evaluation import (
+            offline_evaluate_batch,
+        )
+
+        typer.echo(
+            typer.style(
+                f"[negotiation-batch] offline eval from dir={eval_from_dir}",
+                fg=typer.colors.CYAN,
+            )
+        )
+        output_path = output / f"negotiation_eval_{tag_base}_{ts}.json" if output is not None else None
+        offline_evaluate_batch(
+            execution_dir=eval_from_dir,
+            evaluator_model=evaluator_model,
+            batch_size=batch_size,
+            output=output_path,
+            tag=tag_base,
+        )
+        return
+
+    # ── 仅推理模式：跳过 LLM 评测，强制写 execution.json ──
+    if inference_only:
+        skip_llm_scoring = True
+        write_execution_record = True
+
     typer.echo(
         typer.style(
             f"[negotiation-batch] run_started_at={run_started_at} log_file={effective_log_file}",

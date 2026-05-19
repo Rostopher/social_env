@@ -262,23 +262,13 @@ class LongTermNegotiationEnv(MessengerMixin):
             return ""
 
         lines: list[str] = [
-            "[market_intelligence — news visible to all participants this day]",
-            "These bulletins reflect market conditions that may affect your negotiation. "
-            "Use them as signals for pricing, timing, and counterparty risk assessment. "
-            "Do NOT treat signal_hint values as contract terms.",
+            f"[market_intelligence — Day {day}]",
         ]
-        for ni, brief in enumerate(today_news):
-            tid = brief.get("thread_id", f"news_{ni}")
-            title = brief.get("title", tid)
+        for brief in today_news:
+            title = brief.get("title", "")
             summary = brief.get("summary", "")
-            signal = brief.get("signal_hint")
-            corr = brief.get("correlation_level", "unknown")
-            relevance = brief.get("scenario_relevance", "scenario_bound")
-            rel_tag = "" if relevance == "scenario_bound" else " [LOW_RELEVANCE_NOISE]"
-            lines.append(f"--- {title}{rel_tag} ---")
+            lines.append(f"--- {title} ---")
             lines.append(summary)
-            if signal is not None:
-                lines.append(f"(signal_hint={signal:.3f} correlation={corr})")
         return "\n".join(lines)
 
     def _digest(self, viewer: str) -> str:
@@ -383,6 +373,8 @@ class LongTermNegotiationEnv(MessengerMixin):
 
         msg = "---------------------------------------------------------------------------------------\n" + desc + "\n---------------------------------------------------------------------------------------\n" #  + "\n─ Agent status ─\n" + "\n".join(status_lines)
         for a in self.agents:
+            if self.ctrl.is_withdrawn(a):
+                continue
             self.agents[a].recv_message("Environment", SimpleMessage(message=msg))
 
     async def run_episode_async(self, max_macro_steps: int = 2000) -> str:
@@ -542,7 +534,7 @@ class LongTermNegotiationEnv(MessengerMixin):
             self.ctrl.scheduling_log.append((self.ctrl.day, self.ctrl.slot, a, act.to_natural_language()))
             self.recv_message(a, act)
 
-        await asyncio.gather(*(one(a) for a in self.ctrl.agent_names))
+        await asyncio.gather(*(one(a) for a in self.ctrl.active_agent_names))
 
     async def _macro_sched_response(self) -> None:
         async def one(a: str) -> None:
@@ -555,7 +547,7 @@ class LongTermNegotiationEnv(MessengerMixin):
             self.ctrl.scheduling_log.append((self.ctrl.day, self.ctrl.slot, a, act.to_natural_language()))
             self.recv_message(a, act)
 
-        await asyncio.gather(*(one(a) for a in self.ctrl.agent_names))
+        await asyncio.gather(*(one(a) for a in self.ctrl.active_agent_names))
 
     async def _macro_session_turn(self) -> None:
         self.ctrl.ensure_session_structure()

@@ -160,8 +160,14 @@ def _overall_from_llm_rate_field(v: Any) -> float | None:
 
 
 def _mean_two_dim_scores(rows: Sequence[dict[str, Any]]) -> dict[str, Any]:
-    """对 two_dim_eval.aggregate_stats 中 persona/goal 两维度做跨 episode 均值。"""
-    dims = ("persona_style_consistency", "goal_behavioral_competence")
+    """对 two_dim_eval.aggregate_stats 中 5 维度做跨 episode 均值。"""
+    dims = (
+        "language_style_consistency",
+        "emotion_expression_fidelity",
+        "persona_voice_distinctiveness",
+        "decision_style_alignment",
+        "goal_behavioral_competence",
+    )
     sums: dict[str, float] = {}
     counts: dict[str, int] = {}
     n_with = 0
@@ -251,6 +257,7 @@ def build_eval_record(
         "terminal": result.terminal,
         "rule_metrics": result.rule_metrics,
         "rule_evaluation_state": result.rule_evaluation_state,
+        "contracts": (result.rule_evaluation_state or {}).get("contracts", {}),
     }
     if result.two_dim_eval is not None:
         tde = result.two_dim_eval

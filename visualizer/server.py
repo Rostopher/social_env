@@ -109,10 +109,99 @@ def api_scenarios():
                         "pk": env.get("pk", ""),
                         "codename": env.get("codename", ""),
                         "num_participants": env.get("num_participants"),
+                        "mode": env.get("mode", ""),
+                        "scene_type": env.get("scene_type", ""),
+                        "lineup": env.get("lineup", ""),
                     })
         except Exception:
             pass
     return jsonify(scenarios)
+
+
+@app.route("/api/relationships/<env_pk>")
+def api_relationships(env_pk: str):
+    """返回某个 EnvironmentProfile 下所有 pairwise 关系画像。"""
+    try:
+        from sotopia.database import EnvAgentComboStorage
+        combos = list(EnvAgentComboStorage.find(EnvAgentComboStorage.env_id == env_pk).all())
+    except Exception:
+        return jsonify([])
+
+    rels = []
+    seen = set()
+    for combo in combos:
+        for ap_a in (combo.agent_ids or []):
+            for ap_b in (combo.agent_ids or []):
+                if ap_a >= ap_b:
+                    continue
+                pair = (ap_a, ap_b)
+                if pair in seen:
+                    continue
+                seen.add(pair)
+                try:
+                    from sotopia.database import RelationshipProfile
+                    rps = RelationshipProfile.find(
+                        (RelationshipProfile.agent_1_id == ap_a) & (RelationshipProfile.agent_2_id == ap_b)
+                    ).all()
+                except Exception:
+                    rps = []
+                for rp in rps:
+                    rels.append({
+                        "agent_1": getattr(rp, "agent_1_id", ""),
+                        "agent_2": getattr(rp, "agent_2_id", ""),
+                        "relationship": str(getattr(rp, "relationship", "")),
+                        "background_story": str(getattr(rp, "background_story", "") or ""),
+                        "tag": str(getattr(rp, "tag", "") or ""),
+                    })
+    return jsonify(rels)
+
+
+@app.route("/api/news/<env_pk>")
+def api_news(env_pk: str):
+    """返回某个 EnvironmentProfile 的新闻摘要。"""
+    try:
+        from sotopia.database import EnvironmentProfile
+        ep = EnvironmentProfile.get(env_pk)
+        gm = ep.game_metadata if isinstance(ep.game_metadata, dict) else {}
+        news = gm.get("predefined_news_briefs") or []
+        return jsonify([
+            {
+                "title": n.get("title", ""),
+                "summary": n.get("summary", ""),
+                "delivery_day": n.get("delivery_day"),
+                "thread_id": n.get("thread_id", ""),
+                "signal_hint": n.get("signal_hint"),
+                "correlation_level": n.get("correlation_level", ""),
+            }
+            for n in news if isinstance(n, dict)
+        ])
+    except Exception:
+        return jsonify([])
+
+
+@app.route("/api/scenario/<pk>")
+def api_scenario_detail(pk: str):
+    """返回单个场景的详细信息（game_metadata）。"""
+    try:
+        from sotopia.database import EnvironmentProfile
+        ep = EnvironmentProfile.get(pk)
+    except Exception:
+        return jsonify({"error": "not found"}), 404
+
+    gm = ep.game_metadata if isinstance(ep.game_metadata, dict) else {}
+    return jsonify({
+        "pk": pk,
+        "codename": getattr(ep, "codename", gm.get("codename", "")),
+        "num_participants": gm.get("num_participants", 0),
+        "scene_type": gm.get("environment_context", {}).get("scene_type", ""),
+        "scenario_text": gm.get("scenario_text", ""),
+        "timeline": gm.get("timeline", {}),
+        "predefined_outcome_rule": gm.get("predefined_outcome_rule", {}),
+        "market_state": gm.get("market_state", {}),
+        "deal_closure_pressure": gm.get("deal_closure_pressure", {}),
+        "dialogue_style": gm.get("dialogue_style", {}),
+        "lineup": gm.get("lineup", ""),
+    })
 
 
 @app.route("/api/run/<run_id>")
@@ -123,6 +212,55 @@ def api_run_detail(run_id: str):
                 data = json.load(fh)
             return _json_response(data)
     return jsonify({"error": "not found"}), 404
+
+
+@app.route("/api/agent-profiles")
+def api_agent_profiles():
+    """返回 agent 画像导出 JSON（全量）。"""
+    export_path = os.path.expanduser("~/.sotopia/data/long_term_negotiation_llm_agent_profiles.v2_merged.json")
+    if not os.path.exists(export_path):
+        # Try the manifest's reference
+        manifest_path = os.path.expanduser("~/.sotopia/data/long_term_negotiation_llm_manifest.json")
+        if os.path.exists(manifest_path):
+            try:
+                with open(manifest_path) as fh:
+                    manifest = json.load(fh)
+                export_path = os.path.expanduser(
+                    "~/.sotopia/data/" + manifest.get("agent_profile_export_path", "")
+                )
+            except Exception:
+                pass
+    try:
+        with open(export_path) as fh:
+            data = json.load(fh)
+    except Exception:
+        return jsonify({"environments": []})
+    # 简化：只返回 agent_profiles 列表与 environment_pk 映射
+    envs = []
+    for e in data.get("environments", []):
+        aps = []
+        for ap in e.get("agent_profiles", []):
+            aps.append({
+                "role": ap.get("role", ""),
+                "pk": ap.get("pk", ""),
+                "first_name": ap.get("first_name", ""),
+                "last_name": ap.get("last_name", ""),
+                "occupation": ap.get("occupation", ""),
+                "gender": ap.get("gender", ""),
+                "gender_pronoun": ap.get("gender_pronoun", ""),
+                "public_info": ap.get("public_info", ""),
+                "personality_and_values": ap.get("personality_and_values", ""),
+                "decision_making_style": ap.get("decision_making_style", ""),
+                "big_five": ap.get("big_five", ""),
+                "secret": ap.get("secret", ""),
+                "profile_source": ap.get("profile_source", ""),
+            })
+        envs.append({
+            "environment_pk": e.get("environment_pk", ""),
+            "codename": e.get("codename", ""),
+            "agent_profiles": aps,
+        })
+    return jsonify({"environments": envs})
 
 
 @app.route("/api/execution/<exec_id>")

@@ -72,8 +72,10 @@ Use action_type='speak' for natural language, or action_type='action' with JSON 
   amend:       {"negotiation_op":"formal","verb":"amend_contract","contract_id":"<parent>","terms":{...}}
   sign:        {"negotiation_op":"formal","verb":"sign","contract_id":"optional"}
   share:       {"negotiation_op":"formal","verb":"contract_share","contract_id":"...","receiver":"<name>"}
+  terminate:   {"negotiation_op":"terminate_negotiation"} # you can leave the entire negotiation by terminating the negotiation
   leave:       {"negotiation_op":"session_control","verb":"leave"} or {"negotiation_op":"session_control","verb":"terminate_session"}
-All JSON uses personal names. Only include fields shown in examples.
+All JSON uses personal names. Only include fields shown in examples. If you think the negotiation is not going to be successful or has already achieved your goal, you can terminate the negotiation by using the "terminate_negotiation" action.
+The contract is valid only if it is signed by all parties, but not accepted by all parties.
 
 Interaction history: 
 
@@ -136,6 +138,7 @@ Use action_type='speak' for natural language, or action_type='action' with JSON 
   amend:       {"negotiation_op":"formal","verb":"amend_contract","contract_id":"<parent>","terms":{...}}
   sign:        {"negotiation_op":"formal","verb":"sign","contract_id":"optional"}
   share:       {"negotiation_op":"formal","verb":"contract_share","contract_id":"...","receiver":"<name>"}
+  terminate:   {"negotiation_op":"terminate_negotiation"}
   leave:       {"negotiation_op":"session_control","verb":"leave"} or {"negotiation_op":"session_control","verb":"terminate_session"}
 All JSON uses personal names. Only include fields shown in examples.
 """

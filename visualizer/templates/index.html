@@ -40,6 +40,18 @@ body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-
 .section-body { padding: 16px; }
 .hidden { display: none !important; }
 
+/* ===== Summary Banner ===== */
+.summary-banner { background: linear-gradient(135deg, #1a2332 0%, #1c2128 100%); border: 1px solid #30363d; border-radius: 10px; padding: 16px 20px; margin-bottom: 16px; }
+.banner-row { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; flex-wrap: wrap; }
+.banner-tag { font-size: 18px; font-weight: 700; color: #58a6ff; }
+.banner-badge { display: inline-flex; align-items: center; padding: 2px 10px; border-radius: 12px; font-size: 12px; font-weight: 600; }
+.banner-badge.batch { background: #1a2d3d; color: #79c0ff; border: 1px solid #1f6feb44; }
+.banner-badge.eval { background: #2d1a3d; color: #a371f7; border: 1px solid #a371f744; }
+.banner-stats { display: flex; gap: 20px; flex-wrap: wrap; }
+.banner-stat { text-align: center; min-width: 70px; }
+.banner-stat-val { font-size: 22px; font-weight: 700; color: #e1e4e8; display: block; }
+.banner-stat-label { font-size: 11px; color: #8b949e; margin-top: 2px; display: block; }
+
 /* ===== Legend bar ===== */
 .legend { display: flex; flex-wrap: wrap; gap: 16px; padding: 8px 16px; background: #1c2128; border: 1px solid #30363d; border-radius: 8px; margin-bottom: 16px; font-size: 12px; }
 .legend-item { display: flex; align-items: center; gap: 6px; color: #8b949e; }
@@ -209,7 +221,7 @@ body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-
             <div class="form-row">
                 <div class="form-field" style="flex:1;">
                     <label>📋 Scenario (optional)</label>
-                    <select id="cfgScenario" style="width:100%;">
+                    <select id="cfgScenario" style="width:100%;" onchange="showScenarioDetail(this.value)">
                         <option value="">None — use default params</option>
                     </select>
                 </div>
@@ -316,10 +328,15 @@ async function refreshRuns() {
             const sIcon = run.success_rate >= 0.8 ? '✅' : run.success_rate >= 0.5 ? '⚠️' : '❌';
             const sClass = run.success_rate >= 0.8 ? 'badge-success' : run.success_rate >= 0.5 ? 'badge-timeout' : 'badge-failure';
             const ts = run.timestamp ? run.timestamp.replace(/^(\d{4})(\d{2})(\d{2})_(\d{2})(\d{2})(\d{2})$/, '$1-$2-$3 $4:$5') : '';
-            return `<div class="run-card" onclick="loadRun('${esc(run.id)}', this)" data-id="${esc(run.id)}">
+            const isActive = run.type === 'active';
+            const statusLabel = isActive ? (run.status||'running') : '';
+            const statusBadge = isActive ? ' <span class="badge badge-info">🔄 '+esc(statusLabel)+'</span>' : '';
+            const displayName = isActive ? '🔄 Live: ' + esc(run.id.slice(0,30)) : esc(run.id.slice(0,40))+(run.id.length>40?'…':'');
+            return `<div class="run-card" onclick="loadRun('${esc(run.id)}', this)" data-id="${esc(run.id)}" data-type="${esc(run.type||'eval_json')}">
                 <div class="run-title">
-                    <span class="badge ${sClass}">${sIcon} ${succRate}%</span>
-                    ${esc(run.id.slice(0,40))}${run.id.length>40?'…':''}
+                    ${isActive ? '' : '<span class="badge '+sClass+'">'+sIcon+' '+succRate+'%</span>'}
+                    ${displayName}
+                    ${statusBadge}
                 </div>
                 <div class="run-meta">
                     ${ts ? `<span class="tag">🕐 ${esc(ts)}</span>` : ''}
@@ -334,11 +351,28 @@ async function refreshRuns() {
 }
 
 // ===== Load run detail =====
+let _runLoading = false;
 async function loadRun(runId, cardEl) {
+    if (_runLoading) return;
+    _runLoading = true;
     currentRunId = runId;
     document.querySelectorAll('.run-card').forEach(c => c.classList.remove('active'));
     if (cardEl) cardEl.classList.add('active');
     agentColorMap = {}; colorIdx = 0;
+
+    const runType = cardEl ? cardEl.getAttribute('data-type') : 'eval_json';
+    if (runType === 'active') {
+        // Live run — show polling view
+        activeRunId = runId;
+        renderLiveView(runId);
+        pollProgressLive(runId);
+        // Restore sidebar active state after polling
+        if (cardEl) cardEl.classList.add('active');
+        _runLoading = false;
+        return;
+    }
+
+    document.getElementById('main').innerHTML = '<div class="empty-state"><div class="spinner"></div><p>Loading...</p></div>';
 
     try {
         const data = await apiGet('/api/run/' + runId);
@@ -346,6 +380,8 @@ async function loadRun(runId, cardEl) {
         renderRunDetail(data);
     } catch (e) {
         document.getElementById('main').innerHTML = '<div class="empty-state"><p>Error loading: ' + esc(String(e)) + '</p></div>';
+    } finally {
+        _runLoading = false;
     }
 }
 
@@ -356,6 +392,34 @@ function renderRunDetail(data) {
     const main = document.getElementById('main');
 
     let html = '';
+
+    // ── Top Summary Banner ──
+    const n = overall.n_episodes || rows.length;
+    const succRate = overall.terminal_success_rate || 0;
+    const rm = overall.rule_metrics_mean || {};
+    const twoDim = overall.two_dim_eval_aggregate || {};
+    const twoDimMeans = twoDim.cross_episode_means || {};
+    const tsNow = data.run_timestamp || data.run_started_at || '';
+
+    html += '<div class="summary-banner">';
+    html += '<div class="banner-row">';
+    html += '<span class="banner-tag">'+esc(data.tag||'?')+'</span>';
+    html += '<span class="banner-badge batch">'+esc((data.agent_models||[]).join(', '))+'</span>';
+    html += '<span class="banner-badge eval">Evaluator: '+esc(data.evaluator_model||'?')+'</span>';
+    if (tsNow) html += '<span style="color:#8b949e;font-size:12px;margin-left:auto;">'+esc(tsNow)+'</span>';
+    html += '</div>';
+    html += '<div class="banner-stats">';
+    html += '<div class="banner-stat"><span class="banner-stat-val">'+n+'</span><span class="banner-stat-label">Episodes</span></div>';
+    html += '<div class="banner-stat"><span class="banner-stat-val" style="color:'+(succRate>=0.5?'#3fb950':'#f85149')+'">'+(succRate*100).toFixed(1)+'%</span><span class="banner-stat-label">Success</span></div>';
+    html += '<div class="banner-stat"><span class="banner-stat-val">'+fmtNum(rm.negotiation_final_state_score)+'</span><span class="banner-stat-label">Final Score</span></div>';
+    html += '<div class="banner-stat"><span class="banner-stat-val">'+fmtNum(rm.negotiation_macro_steps_used)+'</span><span class="banner-stat-label">Macro Steps</span></div>';
+    html += '<div class="banner-stat"><span class="banner-stat-val">'+fmtNum(rm.negotiation_n_session_log)+'</span><span class="banner-stat-label">Sessions</span></div>';
+    if (typeof twoDimMeans.persona_style_consistency_mean === 'number') {
+        html += '<div class="banner-stat"><span class="banner-stat-val">'+fmtNum(twoDimMeans.persona_style_consistency_mean)+'</span><span class="banner-stat-label">Persona</span></div>';
+        html += '<div class="banner-stat"><span class="banner-stat-val">'+fmtNum(twoDimMeans.goal_behavioral_competence_mean)+'</span><span class="banner-stat-label">Goal/Behavior</span></div>';
+    }
+    html += '</div>';
+    html += '</div>';
 
     // Legend
     html += '<div class="legend">';
@@ -373,14 +437,25 @@ function renderRunDetail(data) {
     html += '<div class="tabs">';
     html += '<button class="tab-btn active" onclick="switchTab(event,\'overview\')">📊 Overview</button>';
     html += '<button class="tab-btn" onclick="switchTab(event,\'episodes\')">📋 Episodes <span class="badge badge-info">'+rows.length+'</span></button>';
+    html += '<button class="tab-btn" onclick="switchTab(event,\'agents\')">🤖 Agents</button>';
+    html += '<button class="tab-btn" onclick="switchTab(event,\'relationships\')">🔗 Relations</button>';
+    html += '<button class="tab-btn" onclick="switchTab(event,\'news\')">📰 News</button>';
     html += '<button class="tab-btn" onclick="switchTab(event,\'llmScores\')">🎯 LLM Scores</button>';
     html += '<button class="tab-btn" onclick="switchTab(event,\'metrics\')">📈 Rule Metrics</button>';
     html += '</div>';
 
     html += '<div class="tab-content active" id="tab-overview">' + buildOverview(overall, rows, data) + '</div>';
     html += '<div class="tab-content" id="tab-episodes">' + buildEpisodesList(rows, data) + '</div>';
+    html += '<div class="tab-content" id="tab-agents">' + buildAgentsTab(rows, data) + '</div>';
+    html += '<div class="tab-content" id="tab-relationships"><div class="empty-state"><div class="spinner"></div><p>Loading relationships...</p></div></div>';
+    html += '<div class="tab-content" id="tab-news"><div class="empty-state"><div class="spinner"></div><p>Loading news...</p></div></div>';
     html += '<div class="tab-content" id="tab-llmScores">' + buildLLMScores(overall, rows) + '</div>';
     html += '<div class="tab-content" id="tab-metrics">' + buildMetrics(overall) + '</div>';
+
+    // 异步加载
+    loadAgentProfilesForTab(data);
+    loadRelationshipsForTab(data);
+    loadNewsForTab(data);
 
     main.innerHTML = html;
 }
@@ -523,6 +598,213 @@ function buildEpisodesList(rows, data) {
 }
 
 // ===== LLM Scores tab =====
+// ===== Agents tab =====
+let _agentProfilesCache = null;
+async function loadAgentProfiles() {
+    if (_agentProfilesCache) return _agentProfilesCache;
+    try {
+        const data = await apiGet('/api/agent-profiles');
+        _agentProfilesCache = data.environments || [];
+    } catch(e) { _agentProfilesCache = []; }
+    return _agentProfilesCache;
+}
+
+function matchAgentProfiles(envPk, codename) {
+    if (!_agentProfilesCache) return [];
+    for (const e of _agentProfilesCache) {
+        if (envPk && e.environment_pk === envPk) return e.agent_profiles || [];
+        if (codename && e.codename === codename) return e.agent_profiles || [];
+    }
+    return [];
+}
+
+function buildAgentsTab(rows, data) {
+    let h = '';
+    // Collect per-agent data: from rows + first row's execution agent info
+    const agentSet = new Set();
+    const agentDims = {};
+    const agentTmds = {};
+    const agentDisplayNames = data.agent_display_names || {};
+
+    // Try to get agent info from the first row or execution data
+    const firstRow = rows[0] || {};
+    const evalAgents = (firstRow.two_dim_eval || {}).agent_evaluations || {};
+    const llmDims = firstRow.llm_dimension_scores || {};
+    for (const agent of Object.keys(evalAgents)) agentSet.add(agent);
+    for (const agent of Object.keys(llmDims)) agentSet.add(agent);
+
+    rows.forEach(r => {
+        const tde = r.two_dim_eval || {};
+        const evals = tde.agent_evaluations || {};
+        for (const [agent, scores] of Object.entries(evals)) {
+            agentSet.add(agent);
+            if (!agentDims[agent]) agentDims[agent] = [];
+            agentDims[agent].push(scores);
+            if (!agentTmds[agent]) agentTmds[agent] = [];
+            agentTmds[agent].push(r.terminal||'?');
+        }
+    });
+
+    if (!agentSet.size) {
+        // 尝试从 agent_models 推断 agent 列表
+        return '<div class="empty-state"><p>🤖 No per-agent evaluation data (LLM scoring may have been skipped).<br><small>Run with evaluator model to see agent scores.</small></p></div>';
+    }
+
+    h += '<div class="score-grid">';
+    for (const agent of [...agentSet].sort()) {
+        const cc = cardColor(agent);
+        const dimsList = agentDims[agent] || [];
+        const terminals = agentTmds[agent] || [];
+        const succCount = terminals.filter(t => t==='success').length;
+
+        h += '<div class="agent-card '+cc+'">';
+        h += '<div class="card-hdr">'+agentAvatarEl(agent)+'<h4>'+esc(agent)+'</h4></div>';
+        h += '<div style="font-size:12px;color:#8b949e;margin-bottom:8px;">'+esc(terminals.length)+' episodes · '+succCount+' success</div>';
+
+        if (dimsList.length) {
+            const meanScores = {};
+            for (const dims of dimsList) {
+                for (const [k, v] of Object.entries(dims||{})) {
+                    if (typeof v === 'object' && v !== null && typeof v.score === 'number') {
+                        if (!meanScores[k]) meanScores[k] = [];
+                        meanScores[k].push(v.score);
+                    }
+                }
+            }
+            for (const [dim, scores] of Object.entries(meanScores)) {
+                const mean = scores.reduce((a,b)=>a+b,0)/scores.length;
+                const pct = Math.max(0,Math.min(100,(mean/10)*100));
+                const barC = pct>=60?'#3fb950':pct>=30?'#d2991d':'#f85149';
+                h += '<div class="dim-row"><span class="dim-name">'+esc(dim)+'</span><div class="dim-bar-wrap"><div class="dim-bar" style="width:'+pct+'%;background:'+barC+';"></div></div><span class="dim-val">'+mean.toFixed(2)+'</span></div>';
+            }
+        }
+
+        // Profile section — initially show display name if available, then load rich profile
+        const displayName = agentDisplayNames[agent] || '';
+        h += '<div id="agent-profile-'+esc(agent)+'" style="margin-top:8px;font-size:12px;color:#8b949e;">';
+        if (displayName) {
+            h += esc(displayName) + ' · <span class="spinner" style="width:10px;height:10px;border-width:1px;"></span>';
+        } else {
+            h += '<span class="spinner" style="width:10px;height:10px;border-width:1px;"></span> Loading profile...';
+        }
+        h += '</div>';
+        h += '</div>';
+    }
+    h += '</div>';
+    return h;
+}
+
+async function loadAgentProfilesForTab(data) {
+    const rows = data.rows || [];
+    const envPk = rows[0]?.environment_profile_pk || data.environment_profile_pk || '';
+    const codename = rows[0]?.scenario_codename || '';
+
+    // 先展示从 agent_display_names 提取的基础信息
+    const displayNames = data.agent_display_names || {};
+    for (const [agent, displayName] of Object.entries(displayNames)) {
+        const dimEl = document.getElementById('agent-profile-' + agent.replace(/[^a-zA-Z0-9_-]/g, '_'));
+        if (dimEl) {
+            dimEl.innerHTML = '<strong>' + esc(displayName) + '</strong>';
+        }
+    }
+
+    // 再异步加载丰富 profile
+    const profiles = await loadAgentProfiles();
+    if (!profiles.length) return;
+
+    const matched = matchAgentProfiles(envPk, codename);
+
+    matched.forEach(ap => {
+        const role = ap.role || '';
+        const safeRole = role.replace(/[^a-zA-Z0-9_-]/g, '_');
+        const dimEl = document.getElementById('agent-profile-' + safeRole) || document.getElementById('agent-profile-' + esc(role));
+        if (!dimEl) return;
+        let ph = '';
+        if (ap.first_name) ph += '<strong>' + esc(ap.first_name + ' ' + (ap.last_name||'')) + '</strong>';
+        if (ap.occupation) ph += ' · ' + esc(ap.occupation);
+        if (ap.gender) ph += ' · ' + esc(ap.gender) + ' (' + esc(ap.gender_pronoun||'') + ')';
+        if (ap.background) ph += '<br><span style="color:#8b949e;">Bg:</span> ' + esc(String(ap.background).slice(0, 300));
+        if (ap.personality_and_values) ph += '<br><span style="color:#8b949e;">Profile:</span> ' + esc(String(ap.personality_and_values).slice(0, 400));
+        if (ap.decision_making_style) ph += '<br><span style="color:#8b949e;">Decision:</span> ' + esc(String(ap.decision_making_style).slice(0, 200));
+        dimEl.innerHTML = ph;
+    });
+
+    // 没有匹配到任何 profile 时显示 user-friendly message
+    for (const agent of Object.keys(displayNames)) {
+        const dimEl = document.getElementById('agent-profile-' + agent.replace(/[^a-zA-Z0-9_-]/g, '_'));
+        if (dimEl && dimEl.textContent.includes('Loading')) {
+            dimEl.innerHTML = '<span style="color:#8b949e;">(profile data unavailable)</span>';
+        }
+    }
+}
+
+async function loadRelationshipsForTab(data) {
+    const envPk = (data.rows||[])[0]?.environment_profile_pk || '';
+    if (!envPk) {
+        document.getElementById('tab-relationships').innerHTML = '<div class="empty-state"><p>🔗 No environment_pk available for relationship lookup</p></div>';
+        return;
+    }
+    try {
+        const rels = await apiGet('/api/relationships/' + envPk);
+        if (!rels || !rels.length) {
+            document.getElementById('tab-relationships').innerHTML = '<div class="empty-state"><p>🔗 No relationship data found</p></div>';
+            return;
+        }
+        let h = '<div class="score-grid">';
+        rels.forEach(r => {
+            h += '<div class="agent-card">';
+            h += '<div class="card-hdr"><h4>' + esc(r.agent_1||'?') + ' ↔ ' + esc(r.agent_2||'?') + '</h4></div>';
+            if (r.background_story) {
+                h += '<div style="font-size:13px;line-height:1.5;color:#c9d1d9;white-space:pre-wrap;">' + esc(r.background_story) + '</div>';
+            }
+            if (r.relationship) {
+                h += '<div style="margin-top:6px;font-size:11px;color:#8b949e;">Type: ' + esc(String(r.relationship)) + '</div>';
+            }
+            h += '</div>';
+        });
+        h += '</div>';
+        document.getElementById('tab-relationships').innerHTML = h;
+    } catch(e) {
+        document.getElementById('tab-relationships').innerHTML = '<div class="empty-state"><p>Error loading relationships</p></div>';
+    }
+}
+
+async function loadNewsForTab(data) {
+    const envPk = (data.rows||[])[0]?.environment_profile_pk || '';
+    if (!envPk) {
+        document.getElementById('tab-news').innerHTML = '<div class="empty-state"><p>📰 No environment_pk available for news lookup</p></div>';
+        return;
+    }
+    try {
+        const news = await apiGet('/api/news/' + envPk);
+        if (!news || !news.length) {
+            document.getElementById('tab-news').innerHTML = '<div class="empty-state"><p>📰 No news data found</p></div>';
+            return;
+        }
+        // Sort by delivery_day
+        news.sort((a,b) => (a.delivery_day||0) - (b.delivery_day||0));
+        let h = '<div style="font-size:13px;color:#8b949e;margin-bottom:12px;">' + news.length + ' news bulletins</div>';
+        news.forEach(n => {
+            const day = n.delivery_day != null ? 'Day ' + n.delivery_day : '?';
+            h += '<div class="section">';
+            h += '<div class="section-hdr" onclick="this.parentElement.querySelector(\'.section-body\').classList.toggle(\'hidden\')">';
+            h += '<span>📰 ' + esc(n.title||'?') + '</span>';
+            h += '<span class="badge badge-info">' + day + '</span>';
+            h += '</div>';
+            h += '<div class="section-body hidden">';
+            if (n.summary) h += '<div style="font-size:13px;line-height:1.5;color:#c9d1d9;white-space:pre-wrap;">' + esc(n.summary) + '</div>';
+            h += '<div style="margin-top:8px;font-size:11px;color:#484f58;">';
+            if (n.signal_hint != null) h += 'signal=' + Number(n.signal_hint).toFixed(3) + ' ';
+            if (n.correlation_level) h += 'correlation=' + esc(n.correlation_level);
+            h += '</div>';
+            h += '</div></div>';
+        });
+        document.getElementById('tab-news').innerHTML = h;
+    } catch(e) {
+        document.getElementById('tab-news').innerHTML = '<div class="empty-state"><p>Error loading news</p></div>';
+    }
+}
+
 function buildLLMScores(overall, rows) {
     const dimScores = overall.llm_dimension_scores_mean || {};
     if (!Object.keys(dimScores).length) return '<div class="empty-state"><p>📊 No LLM evaluation scores available</p></div>';
@@ -701,13 +983,16 @@ async function togglePause() {
 async function pollProgressLive(runId) {
     try {
         const status = await apiGet('/api/run/progress/' + runId);
+        if (!status || status.status === 'unknown') { scheduleNext(); return; }
         // Update status bar
         const sb = document.getElementById('liveStatusBar');
         if (sb) sb.innerHTML = status.status === 'running'
             ? '<span class="spinner"></span> ' + esc(status.message || 'Running...')
             : status.status === 'done'
             ? '<span style="color:#3fb950;">✅ ' + esc(status.message || 'Complete') + '</span>'
-            : '<span style="color:#f85149;">❌ ' + esc(status.message || 'Failed') + '</span>';
+            : status.status === 'failed'
+            ? '<span style="color:#f85149;">❌ ' + esc(status.message || 'Failed') + '</span>'
+            : '<span style="color:#d2991d;">⏸ ' + esc(status.status||'?') + '</span>';
 
         // Update progress bar
         const total = status.total || 0;
@@ -734,11 +1019,15 @@ async function pollProgressLive(runId) {
             }).join('') || '<span style="color:#8b949e;font-size:12px;">No episodes completed yet</span>';
         }
 
-        // Update model outputs
+        // Update model outputs — always update, not just when length > 0
         const outputs = status.model_outputs || [];
         const outDiv = document.getElementById('liveMainOutputs');
-        if (outDiv && outputs.length) {
-            outDiv.innerHTML = outputs.slice(-30).map(o => renderModelOutput(o)).join('');
+        if (outDiv) {
+            if (outputs.length) {
+                outDiv.innerHTML = outputs.slice(-30).map(o => renderModelOutput(o)).join('');
+            } else if (!outDiv.textContent.trim()) {
+                outDiv.innerHTML = '<span style="color:#8b949e;font-size:12px;">Waiting for model outputs...</span>';
+            }
         }
 
         // Update conversation
@@ -749,18 +1038,24 @@ async function pollProgressLive(runId) {
             }
         }
 
-        if (status.status === 'running') {
-            setTimeout(() => pollProgressLive(runId), 2000);
-        } else {
-            // Done or failed - re-enable button
-            document.getElementById('btnStartRun').disabled = false;
-            document.getElementById('btnStartRun').textContent = '▶ Start Run';
-            document.getElementById('btnStopRun').classList.add('hidden');
-            if (status.status === 'done') {
-                setTimeout(refreshRuns, 1000);
+        function scheduleNext() {
+            if (isPaused) return;
+            if (status.status === 'running' || status.status === 'starting' || status.status === 'paused') {
+                setTimeout(() => pollProgressLive(runId), 2000);
+            } else {
+                // Done or failed - re-enable button
+                const btn = document.getElementById('btnStartRun');
+                if (btn) { btn.disabled = false; btn.textContent = '▶ Start Run'; }
+                const stopBtn = document.getElementById('btnStopRun');
+                if (stopBtn) stopBtn.classList.add('hidden');
+                if (status.status === 'done') {
+                    setTimeout(refreshRuns, 1000);
+                }
             }
         }
+        scheduleNext();
     } catch (e) {
+        // Error during poll — retry after delay instead of stopping
         setTimeout(() => pollProgressLive(runId), 3000);
     }
 }
@@ -1021,6 +1316,61 @@ async function loadScenarios() {
         });
     } catch (e) {
         // scenarios unavailable — that's OK
+    }
+}
+
+// ===== Scenario detail on select =====
+async function showScenarioDetail(pk) {
+    const main = document.getElementById('main');
+    if (!pk) {
+        // 恢复默认占位
+        if (!currentDetail) {
+            main.innerHTML = '<div class="empty-state" id="mainEmpty"><p>Select a run to view details</p><p style="font-size:12px;color:#484f58;">or select a scenario to preview</p></div>';
+        } else {
+            renderRunDetail(currentDetail);
+        }
+        return;
+    }
+    try {
+        const s = await apiGet('/api/scenario/' + pk);
+        if (s.error) { return; }
+        let html = '';
+        html += '<div class="summary-banner">';
+        html += '<div class="banner-row">';
+        html += '<span class="banner-tag">📋 '+esc(s.codename||s.pk||'?')+'</span>';
+        html += '<span class="banner-badge batch">'+esc(s.lineup||'?')+'</span>';
+        html += '<span class="banner-badge eval">'+esc(s.num_participants||'?')+' participants</span>';
+        html += '</div>';
+        // Scenario text
+        if (s.scenario_text) {
+            html += '<div style="margin:12px 0;padding:12px;background:#1c2128;border-radius:6px;font-size:13px;line-height:1.6;color:#c9d1d9;">';
+            html += '<div style="font-weight:600;color:#58a6ff;margin-bottom:6px;">📖 Scenario</div>';
+            html += esc(s.scenario_text);
+            html += '</div>';
+        }
+        // Key details grid
+        html += '<div class="banner-stats">';
+        if (s.timeline && Object.keys(s.timeline).length) {
+            html += '<div class="banner-stat"><span class="banner-stat-val">'+esc(s.timeline.D||'?')+'</span><span class="banner-stat-label">Days</span></div>';
+            html += '<div class="banner-stat"><span class="banner-stat-val">'+esc(s.timeline.s_max_per_day||'?')+'</span><span class="banner-stat-label">Slots/Day</span></div>';
+        }
+        if (s.predefined_outcome_rule && Object.keys(s.predefined_outcome_rule).length) {
+            html += '<div class="banner-stat"><span class="banner-stat-val">'+esc(s.predefined_outcome_rule.payout_mode||s.predefined_outcome_rule.contract_type||'?')+'</span><span class="banner-stat-label">Payout Mode</span></div>';
+        }
+        if (s.market_state && Object.keys(s.market_state).length) {
+            for (const [k, v] of Object.entries(s.market_state)) {
+                html += '<div class="banner-stat"><span class="banner-stat-val">'+fmtNum(v)+'</span><span class="banner-stat-label">'+esc(k)+'</span></div>';
+            }
+        }
+        if (s.deal_closure_pressure && s.deal_closure_pressure.entries) {
+            html += '<div class="banner-stat"><span class="banner-stat-val">'+esc(s.deal_closure_pressure.entries.length||0)+'</span><span class="banner-stat-label">Closure Events</span></div>';
+        }
+        html += '</div>';
+        html += '</div>';
+        html += '<div class="legend" style="font-size:12px;color:#8b949e;">📋 Scenario preview — select a completed run to see evaluation results</div>';
+        main.innerHTML = html;
+    } catch (e) {
+        // ignore
     }
 }
 

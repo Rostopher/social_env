@@ -17,7 +17,7 @@
 | `roles.py` | 规范角色名、资源 bundle、roster 校验。 |
 | `controller.py` | `NegotiationWorldController`：日程、会话轮次、动作日志与终止条件。 |
 | `env.py` | `LongTermNegotiationEnv`：宏观相位循环，调用各参与者的 `aact`，对接 `SystemState` / 事件引擎。 |
-| `negotiation_metrics.py` | 规则向标量指标 `compute_negotiation_rule_metrics`（已合并 `compute_negotiation_final_state_metrics`，含中间状态最后一帧的 `negotiation_final_state_score`）。 |
+| `negotiation_dimension_eval.py` | **5 维 LLM 评测**：language_style / emotion_expression / persona_voice / decision_style / goal_behavioral，见 §LLM 评测 |
 | `dummy_agents.py` | 规则策略 dummy，用于无 LLM 冒烟或对照实验。 |
 | `negotiation_llm_agent.py` | `NegotiationSocialLLMAgent` 与 `build_negotiation_social_llm_agents`（结构化 JSON 动作）。 |
 | `llm_evaluation.py` | **单次** LLM episode + 可选终局 `EpisodeLLMEvaluator`：`run_llm_negotiation_episode_evaluation`；可选 ``negotiation_run_config``。 |
@@ -128,7 +128,7 @@
 | **按角色合一档案（可选）** | `<execution_stem>_<firm_a>.agent_episode.json` 等 | 仅 ``write_execution_record=True`` 时：每角色 inbox 子集 + 日志子集 + 该角色 LLM 行。 |
 | **逐次 LLM 原始 trace（默认主产物）** | `<model_trace_stem>_<展示名或id>.jsonl` | **每次** `agenerate` 等一行 JSON：`full_rendered_prompt`、`raw_model_content`、`parsed`、`input_values` 等；按 `input_values["agent"]` 分文件。 |
 | **无 agent 桶** | `<stem>_no_agent.jsonl` | 某次生成未带 `agent` 字段的 LLM 调用，单独成文件。 |
-| **终局 LLM 评测** | `<stem>_terminal_evaluator.jsonl` | `EpisodeLLMEvaluator` 的 `agenerate` 调用（与参与者 trace 同字段）。 |
+| **终局 LLM 评测** | `<stem>_two_dimension_evaluator.jsonl` | 5 维 LLM 评测的 `agenerate` 调用（与参与者 trace 同字段）。 |
 
 无安装时用模块方式（需将 `social_env` 加入 `PYTHONPATH`）可参考该文件末尾的 `python -m sotopia.cli.benchmark.negotiation_batch` 说明。
 
@@ -238,10 +238,6 @@
 - `accept` / `reject_contract` / `sign`
   - `negotiation_op`：分别固定为 `"accept"` / `"reject_contract"` / `"sign"`（必填）。
   - 含义：接受草案、拒绝草案、签署合同。
-- `request_financing_review` / `finance_commit` / `finance_decline`
-  - 与融资方相关的评审与承诺/拒绝动作；`negotiation_op` 固定为对应值（必填）。
-- `request_regulatory_review` / `regulatory_approve` / `regulatory_block`
-  - 与监管方相关的评审与批准/阻断动作；`negotiation_op` 固定为对应值（必填）。
 - `contract_share`
   - `negotiation_op`：固定 `"contract_share"`（必填）。
   - 含义：在会话中广播或转发当前合同草案给相关方。
@@ -449,7 +445,7 @@ SOTOPIA_STORAGE_BACKEND=local PYTHONPATH=. python -m sotopia.cli.benchmark.negot
     --tag ltr_multi_firm_llm_v1
 # 输出：runs/negotiation_eval_<tag>_<时间戳>.json（含 aggregate_means 与 rows）
 #       logs/negotiation_batch_YYYYMMDD_HHMMSS.log
-#       runs/execution_traces/<模型>/<时间戳>/<tag>_<runid>_<seq>_<角色或terminal_evaluator>.jsonl
+#       runs/execution_traces/<模型>/<时间戳>/<tag>_<runid>_<seq>_<角色或two_dimension_evaluator>.jsonl
 
 # 4. （可选）省钱版：跳过终局 LLM 评测，只跑环境 + agents
 SOTOPIA_STORAGE_BACKEND=local PYTHONPATH=. python -m sotopia.cli.benchmark.negotiation_batch negotiation-batch \
@@ -760,4 +756,96 @@ rule\_factor = clip\left(\frac{realized\_margin-lo}{hi-lo},0,1\right)\cdot contr
 - 规则经济性：`negotiation_predefined_rule_score`、`...total_profit`
 - 主观评估（若开 LLM eval）：`p1_rate[0]`、`p2_rate[0]` + 各维度分
 
-如果你愿意，我可以下一步给你一份“可直接跑在 `runs/negotiation_eval_<tag>_<时间戳>.json` 上”的统计口径模板（均值/方差/成功率/分位数/按场景分组）。
+如果你愿意，我可以下一步给你一份”可直接跑在 `runs/negotiation_eval_<tag>_<时间戳>.json` 上”的统计口径模板（均值/方差/成功率/分位数/按场景分组）。
+
+---
+
+## 11. LLM 评测（5 维度）
+
+使用 `negotiation_dimension_eval.py` 替代旧的 `EpisodeLLMEvaluator`，基于 AgentEvolver 画像格式逐 agent 评测 5 个维度（1-10 分）：
+
+| 维度 | 键 | 评测内容 |
+|------|-----|----------|
+| 语言风格一致性 | `language_style_consistency` | 语气/节奏/句式匹配 `language_style` |
+| 情感表达忠实度 | `emotion_expression_fidelity` | 情感反应匹配 `emotion_traits` |
+| 人格声音辨识度 | `persona_voice_distinctiveness` | 是否与其他 agent 风格不同 |
+| 决策风格对齐度 | `decision_style_alignment` | 决策方式匹配 `decision_style` |
+| 目标完成与行为能力 | `goal_behavioral_competence` | 目标推进/合同达成 |
+
+评测结果写入 `rows[i].two_dim_eval`，aggregate 输出 `two_dim_eval_aggregate`。打印时先显示 5 维均值，再按 `Per-Agent Dimensions` 展示每个 agent 各维得分。
+
+## 12. Agent 画像格式（AgentEvolver 风格）
+
+`llm_agent_profile_gen.py` 中的 `LLMNegotiationAgentDraft` 对齐 `/mnt/userdata/yphao/FC/game_MAS/AgentEvolver/games/profiles/en/` 格式：
+
+```json
+{
+  “first_name”: “Mei”, “last_name”: “Lim”,
+  “age”: 41, “occupation”: “neighbourhood food buyer”,
+  “gender”: “female”, “gender_pronoun”: “she/her”,
+  “background”: “Runs a tight morning shopping route...”,
+  “personality”: “Pragmatic, clock-aware, loyal”,
+  “emotion_traits”: “Even-tempered; slightly impatient when hungry”,
+  “decision_style”: “Calendar-aware; writes quantities on a phone note”,
+  “language_style”: “Direct questions\\nReferences yesterday's price”,
+  “example_utterances”: [“How much did you quote me yesterday?”],
+  “risk_preference”: “averse”,
+  “initial_reputation”: 65.0,
+  “resource_modifiers”: {“cash”: 0.8}
+}
+```
+
+新字段（`personality`, `emotion_traits`, `language_style`, `example_utterances`）合并写入 `AgentProfile.personality_and_values`。`big_five`, `moral_values`, `schwartz_personal_values` 不再由 LLM 生成。
+
+## 13. 独立推理与离线评测
+
+```bash
+# 仅推理（跳过 LLM 评测，写 execution.json）
+python -m sotopia.cli.benchmark.negotiation_batch negotiation-batch \
+    --inference-only \
+    -m “custom/deepseek-v4-flash@https://api.deepseek.com” \
+    --scenario-manifest ~/.sotopia/data/long_term_negotiation_llm_manifest.json \
+    --execution-trace-dir runs/execution_traces --tag my_exp
+
+# 离线评测（从 execution.json 重跑规则指标 + 5 维 LLM 评测）
+python -m sotopia.cli.benchmark.negotiation_batch negotiation-batch \
+    --eval-from-dir runs/execution_traces \
+    -e “custom/deepseek-v4-flash@https://api.deepseek.com” \
+    --output runs/ --tag my_eval
+```
+
+离线评测模块：`offline_evaluation.py`，`ExecutionRecordEnv` 从 execution.json 重建最小 env 代理。
+
+## 14. 新闻投放
+
+`game_metadata.predefined_news_briefs` 包含按 `delivery_day` 投放的新闻。`env._format_active_news()` 按当天筛选并注入 agent observation：
+
+```
+[market_intelligence — Day 3]
+--- Cold-chain capacity warning ---
+The shared loading dock at FreshFare Market will operate at reduced capacity...
+```
+
+评测侧通过 `predefined_news_briefs` 参数传入 `LongTermNegotiationEnv`。
+
+## 15. terminate_negotiation 语义
+
+`terminate_negotiation` 仅退出当前 agent（标记 `_withdrawn_agents`），不再终止整个 world。其他 agent 继续执行。退出时广播 `[System] X has withdrawn` 到 visible_history。`terminate_session` / `leave` 仅退出当前 session。
+
+## 16. 可视化（visualizer）
+
+```bash
+python visualizer/server.py --port 18090 --data-dir runs/
+```
+
+| Tab | 内容 |
+|-----|------|
+| Overview | 汇总得分、成功率、模型 |
+| Episodes | 每条 episode 详情 + 5 维分 |
+| Agents | 每个 agent 画像 + 评分 |
+| Relations | pairwise 关系背景故事 |
+| News | 新闻标题/摘要/投放天数 |
+| LLM Scores | 5 维评测汇总 |
+| Rule Metrics | 规则指标详情 |
+
+选中左边栏 Scenario 下拉可在右侧最上方展示场景详情（scenario text / timeline / market_state）。

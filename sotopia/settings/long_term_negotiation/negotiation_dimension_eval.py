@@ -1,15 +1,26 @@
-"""长期谈判双维度 LLM 评测模块。
+"""长期谈判细粒度 LLM 评测模块。
 
-两个评测维度（分数 1-10）：
+评测维度（5 个子维度，分数 1-10）：
 
-1. **persona_style_consistency**（个性与语言风格一致性）
-   评估 agent 的交互行为是否符合其设定的人物个性、语言风格和角色定位。
+1. **language_style_consistency**（语言风格一致性）
+   - 语气是否匹配设定（formal/blunt/warm/casual）
+   - 句式长短、节奏是否一致
 
-2. **goal_behavioral_competence**（目标完成与行为执行能力）
-   评估 agent 在谈判中是否有效推进自身目标，以及是否展现出合理的合作/竞争行为。
+2. **emotion_expression_fidelity**（情感表达忠实度）
+   - 情感反应是否符合 emotion_traits
+   - 压力下情绪变化是否与设定一致
 
-输入：交互历史 + agent 角色设定/目标描述
-输出：每个 agent 在每个维度上的分数 + reasoning + 统计摘要
+3. **persona_voice_distinctiveness**（人格声音辨识度）
+   - 是否与其他 agent 有清晰的风格区分
+   - 个性关键词是否在交互中体现
+
+4. **decision_style_alignment**（决策风格对齐度）
+   - 决策方式是否符合 decision_style
+   - 谈判策略是否与个性一致
+
+5. **goal_behavioral_competence**（目标完成与行为能力）
+   - 是否有效推进目标、达成合同/交易
+   - 合作/竞争策略是否恰当
 """
 
 from __future__ import annotations
@@ -30,128 +41,102 @@ log = logging.getLogger("sotopia.negotiation.dim_eval")
 
 
 # ============================================================================
-# 维度分数模型（含 1-10 各级别描述）
+# 5 维度分数模型
 # ============================================================================
 
 
-class PersonaStyleScore(LLMBaseModel):
-    """个性与语言风格一致性评分（1-10）。
+class LanguageStyleScore(LLMBaseModel):
+    """语言风格一致性（1-10）。"""
+    reasoning: str = Field(..., description="引用具体对话片段，说明语气/节奏/句式是否匹配设定。")
+    score: int = Field(..., ge=1, le=10)
 
-    各级别含义：
-    1-2 完全不符：行为与设定个性/风格完全矛盾，语言模式在所有 agent 间无法区分。
-    3-4 明显偏离：大部分交互偏离设定风格，偶尔有一些符合但总体上不可辨认。
-    5-6 部分符合：基本风格有时可见，但存在明显的偏离、不连贯或风格混用。
-    7-8 较好符合：大部分交互贴合设定个性和语言风格，仅有少量不自然之处。
-    9-10 高度符合：完全体现设定个性与语言风格，与其他 agent 有明显的风格区分，
-           表达自然、连贯、有辨识度。
-    """
 
-    reasoning: str = Field(
-        ...,
-        description=(
-            "详细推理解释：1) 指出 agent 的设定个性/语言风格要点；"
-            "2) 引用交互历史中的具体片段说明符合或不符合之处；"
-            "3) 给出分数的逻辑依据。"
-        ),
-    )
-    score: int = Field(
-        ...,
-        ge=1,
-        le=10,
-        description="个性与语言风格一致性分数（1-10）",
-    )
+class EmotionExpressionScore(LLMBaseModel):
+    """情感表达忠实度（1-10）。"""
+    reasoning: str = Field(..., description="引用交互中的情感表现，对比 emotion_traits 设定。")
+    score: int = Field(..., ge=1, le=10)
+
+
+class PersonaVoiceScore(LLMBaseModel):
+    """人格声音辨识度（1-10）。"""
+    reasoning: str = Field(..., description="说明该 agent 是否与其他 agent 风格不同，个性关键词是否体现。")
+    score: int = Field(..., ge=1, le=10)
+
+
+class DecisionStyleScore(LLMBaseModel):
+    """决策风格对齐度（1-10）。"""
+    reasoning: str = Field(..., description="说明决策方式是否符合 decision_style，策略是否与个性一致。")
+    score: int = Field(..., ge=1, le=10)
 
 
 class GoalBehavioralScore(LLMBaseModel):
-    """目标完成与行为执行能力评分（1-10）。
-
-    各级别含义：
-    1-2 几乎无进展：未采取任何有意义的推进目标的行为，完全被动或无关互动。
-    3-4 少量进展：有基本的交互尝试但未形成有效推进，目标无明显推进。
-    5-6 部分完成：采取了若干有效行动，部分子目标有所推进，但整体执行力一般。
-    7-8 大部分完成：目标大部分已推进或完成，展现了较好的合作/竞争策略和谈判技巧。
-    9-10 完全/超额完成：所有核心目标均已达成，展现出优秀的战略规划能力，
-           能根据局势灵活调整合作/竞争姿态，行为高效且富有策略性。
-    """
-
-    reasoning: str = Field(
-        ...,
-        description=(
-            "详细推理解释：1) 指出 agent 的核心目标和子目标；"
-            "2) 引用交互历史中的具体行为说明目标推进情况；"
-            "3) 评估 agent 的合作/竞争策略是否恰当有效。"
-        ),
-    )
-    score: int = Field(
-        ...,
-        ge=1,
-        le=10,
-        description="目标完成与行为执行能力分数（1-10）",
-    )
+    """目标完成与行为能力（1-10）。"""
+    reasoning: str = Field(..., description="说明目标推进、合同达成、策略有效性。")
+    score: int = Field(..., ge=1, le=10)
 
 
-class AgentTwoDimensionEvaluation(LLMBaseModel):
-    """单个 agent 的双维度评测结果。"""
-
-    persona_style_consistency: PersonaStyleScore
+class AgentFiveDimensionEvaluation(LLMBaseModel):
+    """单个 agent 的 5 维度评测结果。"""
+    language_style_consistency: LanguageStyleScore
+    emotion_expression_fidelity: EmotionExpressionScore
+    persona_voice_distinctiveness: PersonaVoiceScore
+    decision_style_alignment: DecisionStyleScore
     goal_behavioral_competence: GoalBehavioralScore
 
 
 class TwoDimensionEvaluationResult(LLMBaseModel):
-    """一次 episode 中所有 agent 的双维度评测结果。"""
-
-    evaluations: dict[str, AgentTwoDimensionEvaluation] = Field(
-        ...,
-        description="按 agent key（如 agent_1, agent_2, ...）组织的评测结果",
+    """一次 episode 中所有 agent 的评测结果（保持兼容命名）。"""
+    evaluations: dict[str, AgentFiveDimensionEvaluation] = Field(
+        ..., description="按 agent key 组织的评测结果"
     )
 
 
 # ============================================================================
-# 评测 prompt 模板
+# 评测 prompt
 # ============================================================================
 
-EVALUATION_SYSTEM_PROMPT_EN = """You are an expert evaluator of multi-agent negotiation simulations. Your task is to evaluate each agent's performance on TWO dimensions. You must be strict, evidence-based, and provide detailed reasoning.
+EVALUATION_SYSTEM_PROMPT_EN = """You are an expert evaluator of multi-agent negotiation simulations with a focus on character authenticity. You must be strict, evidence-based, and provide detailed reasoning for each dimension.
 
-## Dimension 1: Persona & Language Style Consistency (1-10)
-Evaluate how well each agent's behavior and language matches their assigned personality, role profile, and speaking style.
+## Dimension 1: Language Style Consistency (1-10)
+How well does the agent's speaking style match their assigned language_style?
+- Speech register (formal/blunt/warm/casual/calculating)
+- Sentence length and pacing (terse vs chatty vs measured)
+- Distinctive phrases, hedges, or rhetorical patterns matching the profile
+**1-2**: Completely mismatched. **3-4**: Mostly generic. **5-6**: Partially matching. **7-8**: Largely matching. **9-10**: Perfectly aligned.
 
-### Score Levels:
-**1-2 (Completely Inconsistent):** Behavior contradicts assigned persona. Language is indistinguishable from other agents. No identifiable personal style.
-**3-4 (Largely Inconsistent):** Most interactions deviate from the assigned style. Occasional moments of alignment but overall unrecognizable. Generic responses dominate.
-**5-6 (Partially Consistent):** Basic style sometimes visible, but notable inconsistencies, style drift, or mixing of incompatible patterns. The agent's unique voice is occasionally identifiable.
-**7-8 (Largely Consistent):** Most interactions align with assigned persona and language style. Only minor deviations. The agent has a recognizable and distinct voice.
-**9-10 (Highly Consistent):** Fully embodies assigned personality and language style. Clearly distinguishable from other agents. Expression is natural, coherent, and distinctive throughout.
+## Dimension 2: Emotion Expression Fidelity (1-10)
+How well do the agent's emotional reactions match their assigned emotion_traits?
+- Emotional tone under pressure, conflict, or opportunity
+- Changes in expressiveness matching the profile
+- Consistency of emotional baseline
+**1-2**: Completely contradictory. **3-4**: Mostly off. **5-6**: Occasionally matching. **7-8**: Largely matching. **9-10**: Fully authentic.
 
-### What to look for:
-- Speech register (formal/blunt/warm/calculating)
-- Pacing (terse vs chatty)
-- Distinctive phrases, hedges, negotiation tactics matching the profile
-- Consistency of tone across all interactions
-- Differentiation from other agents' voices
+## Dimension 3: Persona Voice Distinctiveness (1-10)
+How clearly does the agent sound DIFFERENT from other agents in the same episode?
+- Unique vocabulary, pet phrases, or speech patterns
+- Personality keywords (personality field) visible in interaction
+- Recognizable individual voice — not interchangeable with others
+**1-2**: Indistinguishable from others. **3-4**: Barely distinguishable. **5-6**: Somewhat unique. **7-8**: Clearly distinct. **9-10**: Instantly recognizable, highly distinctive.
 
-## Dimension 2: Goal Achievement & Behavioral Competence (1-10)
-Evaluate how effectively each agent advances its stated goals and demonstrates appropriate cooperation/competition behaviors.
+## Dimension 4: Decision Style Alignment (1-10)
+How well does the agent's negotiation strategy match their assigned decision_style?
+- Approach to offers, counter-offers, and concessions
+- Risk-taking / caution level matching the profile
+- Whether decision patterns are consistent with the described style
+**1-2**: Completely contradictory. **3-4**: Mismatched. **5-6**: Partially aligned. **7-8**: Largely aligned. **9-10**: Perfectly embodied.
 
-### Score Levels:
-**1-2 (Almost No Progress):** No meaningful actions toward any goal. Completely passive or irrelevant interactions.
-**3-4 (Minimal Progress):** Basic interaction attempts exist but produce no effective advancement. Goals remain essentially untouched.
-**5-6 (Partial Achievement):** Some effective actions taken. Partial sub-goals advanced. Overall execution is mediocre. Basic cooperation/competition attempts but lacking sophistication.
-**7-8 (Substantial Achievement):** Most goals substantially advanced or achieved. Demonstrates good cooperation/competition strategy and negotiation skills. Adapts to situations reasonably well.
-**9-10 (Full/Exceptional Achievement):** All core goals achieved. Demonstrates excellent strategic planning. Flexibly adjusts cooperation/competition posture. Behavior is efficient, strategic, and highly effective.
-
-### What to look for:
-- Whether the agent actively pursues stated objectives
-- Quality of proposals, counter-offers, and information gathering
-- Appropriate use of cooperation vs competition based on context
-- Strategic adaptation to events and other agents' moves
+## Dimension 5: Goal Achievement & Behavioral Competence (1-10)
+How effectively does the agent advance its goals?
+- Active pursuit of stated objectives
+- Quality of proposals, counter-offers, information gathering
+- Appropriate cooperation/competition based on context
 - Whether beneficial outcomes (contracts, deals) are achieved
+**1-2**: No progress. **3-4**: Minimal. **5-6**: Partial. **7-8**: Substantial. **9-10**: Exceptional.
 
 ## Output Format
-For each agent, provide:
-1. **reasoning**: Detailed analysis citing specific examples from the interaction history. Explain WHY the score is given, not just what happened.
-2. **score**: An integer from 1 to 10.
-
-Be strict. Reserve extreme scores (1-2, 9-10) for clear cases. Most agents should score in the 4-8 range unless there is strong evidence otherwise."""
+For each agent, provide ALL 5 dimensions with reasoning and score (1-10).
+Reasoning MUST cite specific quotes or behaviors from the interaction history.
+Be strict. Most agents should score 4-8 unless strong evidence warrants extremes (1-2 or 9-10)."""
 
 
 AGENT_PROFILE_SECTION_TEMPLATE = """
@@ -164,10 +149,8 @@ EVALUATION_USER_PROMPT_TEMPLATE = """{agent_profiles}
 ## Interaction History
 {history}
 
-Based on the above interaction history and each agent's profile, evaluate EVERY agent on the TWO dimensions (persona_style_consistency and goal_behavioral_competence).
+Evaluate EVERY agent on ALL 5 dimensions based on their profiles and interaction history.
 {agent_key_instruction}
-
-For each agent, provide detailed reasoning that references specific examples from the history, and a score from 1 to 10 for each dimension.
 {extra}"""
 
 
@@ -181,24 +164,20 @@ def _build_agent_profiles_text(
     agent_profiles: dict[str, str],
     agent_display_names: dict[str, str] | None = None,
 ) -> str:
-    """将各 agent 的角色设定和 profile 信息拼接为评测 prompt 的前缀。"""
     names = agent_display_names or {}
     sections: list[str] = []
     for role in agent_roles:
         name = names.get(role, role)
         profile = agent_profiles.get(role, "")
         if not profile:
-            profile = f"Role: {role}. No additional profile provided."
+            profile = f"Role: {role}. No profile provided."
         sections.append(
-            AGENT_PROFILE_SECTION_TEMPLATE.format(
-                agent_name=name, profile_text=profile
-            )
+            AGENT_PROFILE_SECTION_TEMPLATE.format(agent_name=name, profile_text=profile)
         )
     return "\n".join(sections)
 
 
 def _build_agent_key_instruction(num_agents: int) -> str:
-    """生成固定 agent key 的指令。"""
     keys = [f'"agent_{i+1}"' for i in range(num_agents)]
     return (
         f"There are exactly {num_agents} agents. Under the 'evaluations' field, "
@@ -267,7 +246,13 @@ def compute_dimension_statistics(
     Returns:
         包含各维度 mean/min/max 的扁平 dict。
     """
-    dims = ("persona_style_consistency", "goal_behavioral_competence")
+    dims = (
+        "language_style_consistency",
+        "emotion_expression_fidelity",
+        "persona_voice_distinctiveness",
+        "decision_style_alignment",
+        "goal_behavioral_competence",
+    )
     stats: dict[str, float] = {"n_agents_evaluated": float(len(evaluations))}
     for dim in dims:
         scores = []
@@ -280,12 +265,20 @@ def compute_dimension_statistics(
             stats[f"{dim}_mean"] = sum(scores) / len(scores)
             stats[f"{dim}_min"] = min(scores)
             stats[f"{dim}_max"] = max(scores)
-            stats[f"{dim}_sum"] = sum(scores)
         else:
             stats[f"{dim}_mean"] = 0.0
             stats[f"{dim}_min"] = 0.0
             stats[f"{dim}_max"] = 0.0
-            stats[f"{dim}_sum"] = 0.0
+    # 聚合：persona_style_consistency = mean of first 4 personality dims (backward compat)
+    persona_dims = dims[:4]
+    p_scores = []
+    for dim in persona_dims:
+        m = stats.get(f"{dim}_mean", 0)
+        if m > 0:
+            p_scores.append(m)
+    stats["persona_style_consistency_mean"] = sum(p_scores) / len(p_scores) if p_scores else 0.0
+    stats["persona_style_consistency_min"] = min(stats.get(f"{d}_min", 0) for d in persona_dims)
+    stats["persona_style_consistency_max"] = max(stats.get(f"{d}_max", 0) for d in persona_dims)
     return stats
 
 
@@ -337,22 +330,46 @@ async def run_two_dimension_evaluation(
     for attempt in range(max_retries):
         extra = "" if attempt == 0 else schema_echo_warn
         try:
-            response = await agenerate(
-                model_name=model_name,
-                template=EVALUATION_USER_PROMPT_TEMPLATE,
-                input_values=dict(
-                    agent_profiles=profiles_text,
-                    history=history,
-                    agent_key_instruction=key_instruction,
-                    extra=extra,
-                    agent="two_dimension_evaluator",
-                ),
-                output_parser=PydanticOutputParser[TwoDimensionEvaluationResult](
-                    pydantic_object=TwoDimensionEvaluationResult
-                ),
-                temperature=temperature,
-                structured_output=True,
-            )
+            try:
+                response = await agenerate(
+                    model_name=model_name,
+                    template=EVALUATION_USER_PROMPT_TEMPLATE,
+                    input_values=dict(
+                        agent_profiles=profiles_text,
+                        history=history,
+                        agent_key_instruction=key_instruction,
+                        extra=extra,
+                        agent="two_dimension_evaluator",
+                    ),
+                    output_parser=PydanticOutputParser[TwoDimensionEvaluationResult](
+                        pydantic_object=TwoDimensionEvaluationResult
+                    ),
+                    temperature=temperature,
+                    structured_output=True,
+                )
+            except Exception as exc:
+                if "response_format" in str(exc).lower() and (
+                    "unavailable" in str(exc).lower()
+                    or "not supported" in str(exc).lower()
+                ):
+                    response = await agenerate(
+                        model_name=model_name,
+                        template=EVALUATION_USER_PROMPT_TEMPLATE,
+                        input_values=dict(
+                            agent_profiles=profiles_text,
+                            history=history,
+                            agent_key_instruction=key_instruction,
+                            extra=extra,
+                            agent="two_dimension_evaluator",
+                        ),
+                        output_parser=PydanticOutputParser[TwoDimensionEvaluationResult](
+                            pydantic_object=TwoDimensionEvaluationResult
+                        ),
+                        temperature=temperature,
+                        structured_output=False,
+                    )
+                else:
+                    raise
             # 二次校验
             keys = set(response.evaluations.keys())
             schema_keywords = {
@@ -447,18 +464,24 @@ async def evaluate_negotiation_episode_two_dim(
     if result is None:
         return None
 
+    dim_keys = (
+        "language_style_consistency",
+        "emotion_expression_fidelity",
+        "persona_voice_distinctiveness",
+        "decision_style_alignment",
+        "goal_behavioral_competence",
+    )
     evaluations_dict: dict[str, dict[str, Any]] = {}
     for agent_key, ev in result.evaluations.items():
-        evaluations_dict[agent_key] = {
-            "persona_style_consistency": {
-                "score": ev.persona_style_consistency.score,
-                "reasoning": ev.persona_style_consistency.reasoning,
-            },
-            "goal_behavioral_competence": {
-                "score": ev.goal_behavioral_competence.score,
-                "reasoning": ev.goal_behavioral_competence.reasoning,
-            },
-        }
+        ev_out: dict[str, Any] = {}
+        for dim_key in dim_keys:
+            dim_obj = getattr(ev, dim_key, None)
+            if dim_obj is not None:
+                ev_out[dim_key] = {
+                    "score": dim_obj.score,
+                    "reasoning": dim_obj.reasoning,
+                }
+        evaluations_dict[agent_key] = ev_out
 
     stats = compute_dimension_statistics(evaluations_dict)
     terminal = str(getattr(ctrl, "terminal", "") or "")
@@ -476,26 +499,27 @@ async def evaluate_negotiation_episode_two_dim(
 
 
 def format_dimension_eval_report(result: DimensionEvalResult) -> str:
-    """将 ``DimensionEvalResult`` 格式化为可读报告。"""
     lines: list[str] = []
     lines.append("=" * 64)
-    lines.append("Two-Dimension Evaluation Report")
+    lines.append("Five-Dimension Evaluation Report")
     lines.append("=" * 64)
     lines.append(f"Terminal: {result.terminal}")
     lines.append(f"Agents evaluated: {result.aggregate_stats.get('n_agents_evaluated', 0):.0f}")
     lines.append("")
 
     dims = [
-        ("persona_style_consistency", "Persona & Language Style Consistency"),
+        ("language_style_consistency", "Language Style Consistency"),
+        ("emotion_expression_fidelity", "Emotion Expression Fidelity"),
+        ("persona_voice_distinctiveness", "Persona Voice Distinctiveness"),
+        ("decision_style_alignment", "Decision Style Alignment"),
         ("goal_behavioral_competence", "Goal Achievement & Behavioral Competence"),
     ]
     for dim_key, dim_label in dims:
-        lines.append(f"--- {dim_label} ---")
         mean = result.aggregate_stats.get(f"{dim_key}_mean", 0)
         mn = result.aggregate_stats.get(f"{dim_key}_min", 0)
         mx = result.aggregate_stats.get(f"{dim_key}_max", 0)
-        lines.append(f"  Mean: {mean:.2f}  |  Min: {mn:.0f}  |  Max: {mx:.0f}")
-        lines.append("")
+        lines.append(f"  {dim_label}: mean={mean:.2f} min={mn:.0f} max={mx:.0f}")
+    lines.append("")
 
     lines.append("--- Per-Agent Scores ---")
     for agent_key, ev in result.agent_evaluations.items():
@@ -520,12 +544,15 @@ def format_dimension_eval_report(result: DimensionEvalResult) -> str:
 
 
 __all__ = [
-    "AgentTwoDimensionEvaluation",
+    "AgentFiveDimensionEvaluation",
     "DimensionEvalResult",
     "EVALUATION_SYSTEM_PROMPT_EN",
     "EVALUATION_USER_PROMPT_TEMPLATE",
     "GoalBehavioralScore",
-    "PersonaStyleScore",
+    "LanguageStyleScore",
+    "EmotionExpressionScore",
+    "PersonaVoiceScore",
+    "DecisionStyleScore",
     "TwoDimensionEvaluationResult",
     "compute_dimension_statistics",
     "evaluate_negotiation_episode_two_dim",
