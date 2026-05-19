@@ -33,7 +33,7 @@ PYTHONPATH=. python scripts/generate_long_term_negotiation_llm_extended.py \
   --n 24 \
   --scenario-mix business_coopetition,wet_market_competition,resource_scheduling_management \
   --mode-counts firms3=12,firms4=12 \
-  --concurrency 8 \
+  --concurrency 32 \
   --timeline-labels D2,D3 \
   --requirements "V2 确定性规则 + LLM 差异化 agent 经济参数 + 种子驱动 market_state/psych" \
   --tag ltr_v2_merged \
@@ -48,7 +48,7 @@ PYTHONPATH=. python -m sotopia.cli.benchmark.negotiation_batch negotiation-batch
     --agent-model "custom/deepseek-v4-flash@https://api.deepseek.com" \
     --evaluator-model "custom/deepseek-v4-flash@https://api.deepseek.com" \
     --run-config sotopia/settings/long_term_negotiation/run_config_examples/summarizing_memory.json \
-    --batch-size 8 --repeats 1 \
+    --batch-size 32 --repeats 1 \
     --scenario-manifest ~/.sotopia/data/long_term_negotiation_llm_manifest.json \
     --print-logs \
     --execution-trace-dir runs/execution_traces \

@@ -70,6 +70,8 @@ class NegotiationWorldController:
         self._invites: dict[str, SessionInviteRecord] = {}
         self._responses: dict[tuple[str, frozenset[str], int, int], dict[str, bool]] = {}
         self._resolved_sessions: list[ResolvedSession] = []
+        self._slot_commitments: dict[str, frozenset[str] | None] = {}
+        self._withdrawn_invite_requesters: set[str] = set()
         self._active_session_idx: int = 0
         self._session_busy: set[str] = set()
         self._transcript: list[tuple[str, str, str, tuple[str, ...]]] = []
@@ -200,6 +202,8 @@ class NegotiationWorldController:
         self._invites.clear()
         self._responses.clear()
         self._resolved_sessions.clear()
+        self._slot_commitments.clear()
+        self._withdrawn_invite_requesters.clear()
         self._active_session_idx = 0
         self._session_busy.clear()
         self.session_round = 0
@@ -757,8 +761,9 @@ class NegotiationWorldController:
 
     def _apply_one_accept_per_invitee_constraint(self) -> None:
         """§3.3 — 同一 slot 对「他人发来的邀请」至多 accept 一处；否则全局 decline。"""
-        for agent in self.agent_names:
+        for agent in self.active_agent_names:
             acc_keys: list[tuple[str, frozenset[str], int, int]] = []
+            accepted_sets: set[frozenset[str]] = set()
             for inv in self._invites.values():
                 if agent == inv.requester:
                     continue
@@ -767,14 +772,83 @@ class NegotiationWorldController:
                 key = self._invite_tuple_key(inv)
                 if self._responses.setdefault(key, {}).get(agent, False) is True:
                     acc_keys.append(key)
+                    accepted_sets.add(inv.proposed_participants)
             if len(acc_keys) > 1:
                 self._scheduling_log_violation(
                     "scheduling_multiple_accepts_same_slot_invalidated_all",
                     agent=agent,
                     n_invites=len(acc_keys),
+                    n_distinct_participant_sets=len(accepted_sets),
                 )
                 for key in acc_keys:
                     self._responses.setdefault(key, {})[agent] = False
+    
+    def _accepted_incoming_participant_sets(self, agent: str) -> set[frozenset[str]]:Add a comment on  line R783Add diff commentMarkdown input:  edit mode selected.WritePreviewAdd a suggestionHeadingBoldItalicQuoteCodeLinkUnordered listNumbered listTask listMentionReferenceSaved repliesAdd FilesPaste, drop, or click to add filesCancelCommentStart a review
+        accepted: set[frozenset[str]] = set()
+        for inv in self._invites.values():
+            if agent == inv.requester or agent not in inv.proposed_participants:
+                continue
+            key = self._invite_tuple_key(inv)
+            if self._responses.setdefault(key, {}).get(agent, False) is True:
+                accepted.add(inv.proposed_participants)
+        return accepted
+
+    def _apply_reciprocal_auto_acceptance(self) -> None:
+        """Auto-accept reciprocal requests for the same participant set.
+
+        If an agent explicitly accepted a different incoming roster, that explicit
+        commitment takes priority and its own outgoing request is later withdrawn.
+        """
+        own_invites = {
+            requester: inv
+            for requester, inv in self._invites.items()
+            if requester in self.active_agent_names
+        }
+        for inv in self._invites.values():
+            for agent in inv.proposed_participants:
+                if agent == inv.requester or agent not in self.active_agent_names:
+                    continue
+                own = own_invites.get(agent)
+                if own is None or own.proposed_participants != inv.proposed_participants:
+                    continue
+                accepted_sets = self._accepted_incoming_participant_sets(agent)
+                if accepted_sets and accepted_sets != {inv.proposed_participants}:
+                    continue
+                key = self._invite_tuple_key(inv)
+                bucket = self._responses.setdefault(key, {})
+                if bucket.get(agent, False) is True:
+                    continue
+                bucket[agent] = True
+                self._scheduling_log_violation(
+                    "scheduling_reciprocal_request_auto_accepted",
+                    responder=agent,
+                    requester=inv.requester,
+                    participant_set=sorted(inv.proposed_participants),
+                )
+
+    def _rebuild_slot_commitments(self) -> None:
+        """Derive each active agent's single slot commitment after responses."""
+        self._slot_commitments = {a: None for a in self.agent_names}
+        self._withdrawn_invite_requesters.clear()
+        for agent in self.active_agent_names:
+            own = self._invites.get(agent)
+            own_set = own.proposed_participants if own is not None else None
+            accepted_sets = self._accepted_incoming_participant_sets(agent)
+            accepted_set = next(iter(accepted_sets)) if len(accepted_sets) == 1 else None
+
+            if accepted_set is not None and own_set is not None and accepted_set != own_set:
+                self._withdrawn_invite_requesters.add(agent)
+                self._slot_commitments[agent] = accepted_set
+                self._scheduling_log_violation(
+                    "scheduling_outgoing_request_withdrawn_by_requester_commitment",
+                    agent=agent,
+                    withdrawn_participant_set=sorted(own_set),
+                    committed_participant_set=sorted(accepted_set),
+                )
+            elif accepted_set is not None:
+                self._slot_commitments[agent] = accepted_set
+            elif own_set is not None:
+                self._slot_commitments[agent] = own_set
 
     def _fps_in_conflict_pairs(self, trace: SchedulingResolveTrace) -> set[frozenset[str]]:
         fs: set[frozenset[str]] = set()
@@ -994,13 +1068,17 @@ class NegotiationWorldController:
         self._session_busy.clear()
 
         self._impute_missing_responses_as_decline()
+        self._apply_reciprocal_auto_acceptance()
         self._apply_one_accept_per_invitee_constraint()
+        self._rebuild_slot_commitments()
 
         r_rows: list[tuple[frozenset[str], SessionInviteRecord]] = []
         for inv in sorted(
             self._invites.values(),
             key=lambda r: (r.requester, tuple(sorted(r.proposed_participants))),
         ):
+            if inv.requester in self._withdrawn_invite_requesters:
+                continue
             fp = frozenset(inv.proposed_participants)
             fps = tuple(sorted(fp))
             others = [p for p in fps if p != inv.requester]
@@ -1026,6 +1104,11 @@ class NegotiationWorldController:
                 "conflict_pairs_writer": [
                     {"left": sorted(a), "right": sorted(b)} for a, b in trace.conflict_pairs
                 ],
+                "slot_commitments": {
+                    agent: sorted(pset) if pset is not None else None
+                    for agent, pset in sorted(self._slot_commitments.items())
+                },
+                "withdrawn_invite_requesters": sorted(self._withdrawn_invite_requesters),
                 "final_sessions": sorted([sorted(s) for s in finals_tuple]),
             }
         )

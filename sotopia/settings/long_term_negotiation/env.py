@@ -339,7 +339,7 @@ class LongTermNegotiationEnv(MessengerMixin):
                 f"ACTIVE SESSION — Day {day}, Slot {slot}.\n"
                 "Available operations:\n"
                 "  speak: natural language\n"
-                "  action: propose_contract / accept_contract / sign_contract / amend_contract\n"
+                "  action: propose_contract / accept_contract / sign_contract / amend_contract / contract_share / reject_contract / terminate_negotiation\n"
                 "  session_control: leave / terminate_session"
             ),
             Phase.POST_SESSION: (
